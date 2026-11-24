@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LeaderboardPage</class>
+ <widget class="QWidget" name="LeaderboardPage">
+  <property name="page" stdset="0"><bool>true</bool></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>16</number></property>
+   <property name="leftMargin"><number>32</number></property>
+   <property name="topMargin"><number>28</number></property>
+   <property name="rightMargin"><number>32</number></property>
+   <property name="bottomMargin"><number>24</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="headerLayout">
+     <property name="spacing"><number>10</number></property>
+     <item>
+      <layout class="QVBoxLayout" name="titleLayout">
+       <property name="spacing"><number>2</number></property>
+       <item>
+        <widget class="QLabel" name="title">
+         <property name="text"><string>Leaderboard &amp; Friends</string></property>
+         <property name="role" stdset="0"><string>h1</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="syncFolderLabel">
+         <property name="text"><string/></property>
+         <property name="wordWrap"><bool>true</bool></property>
+         <property name="role" stdset="0"><string>faint</string></property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer>
+     </item>
+     <item>
+      <widget class="mom::RippleButton" name="addFileButton">
+       <property name="text"><string>Add friend from card…</string></property>
+       <property name="toolTip"><string>Import a friend's .momentum-card.json</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="mom::RippleButton" name="shareButton">
+       <property name="text"><string>Share my card</string></property>
+       <property name="toolTip"><string>Publish your rank card to the sync folder</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="mom::RippleButton" name="syncButton">
+       <property name="text"><string>Sync now</string></property>
+       <property name="toolTip"><string>Publish your card and refresh everyone in the sync folder</string></property>
+       <property name="kind" stdset="0"><string>primary</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="bodyLayout">
+     <property name="spacing"><number>16</number></property>
+     <item>
+      <widget class="QFrame" name="boardCard">
+       <property name="card" stdset="0"><string>true</string></property>
+       <layout class="QVBoxLayout" name="boardLayout">
+        <property name="leftMargin"><number>16</number></property>
+        <property name="topMargin"><number>14</number></property>
+        <property name="rightMargin"><number>16</number></property>
+        <property name="bottomMargin"><number>14</number></property>
+        <item>
+         <widget class="QTableWidget" name="board">
+          <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+          <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+          <property name="selectionMode"><enum>QAbstractItemView::SingleSelection</enum></property>
+          <property name="showGrid"><bool>false</bool></property>
+          <property name="iconSize"><size><width>36</width><height>36</height></size></property>
+          <property name="toolTip"><string>Select someone to compare</string></property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="compareCard">
+       <property name="minimumSize"><size><width>360</width><height>0</height></size></property>
+       <property name="maximumSize"><size><width>460</width><height>16777215</height></size></property>
+       <property name="card" stdset="0"><string>true</string></property>
+       <layout class="QVBoxLayout" name="compareLayout">
+        <property name="leftMargin"><number>20</number></property>
+        <property name="topMargin"><number>18</number></property>
+        <property name="rightMargin"><number>20</number></property>
+        <property name="bottomMargin"><number>18</number></property>
+        <item>
+         <widget class="QLabel" name="compareEyebrow">
+          <property name="text"><string>HEAD TO HEAD</string></property>
+          <property name="role" stdset="0"><string>eyebrow</string></property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="avatarsLayout">
+          <item>
+           <widget class="mom::AvatarWidget" name="youAvatar">
+            <property name="minimumSize"><size><width>140</width><height>230</height></size></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="versusLabel">
+            <property name="text"><string>VS</string></property>
+            <property name="alignment"><set>Qt::AlignCenter</set></property>
+            <property name="role" stdset="0"><string>h2</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="mom::AvatarWidget" name="themAvatar">
+            <property name="minimumSize"><size><width>140</width><height>230</height></size></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="compareText">
+          <property name="text"><string>Select a friend to compare ranks.</string></property>
+          <property name="wordWrap"><bool>true</bool></property>
+          <property name="textFormat"><enum>Qt::RichText</enum></property>
+         </widget>
+        </item>
+        <item>
+         <widget class="mom::RippleButton" name="removeButton">
+          <property name="text"><string>Remove friend</string></property>
+          <property name="kind" stdset="0"><string>danger</string></property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="compareSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>mom::RippleButton</class><extends>QPushButton</extends><header>fx.h</header></customwidget>
+  <customwidget><class>mom::AvatarWidget</class><extends>QWidget</extends><header>artwidgets.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

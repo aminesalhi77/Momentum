@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TrophyRoomPage</class>
+ <widget class="QWidget" name="TrophyRoomPage">
+  <property name="page" stdset="0"><bool>true</bool></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>16</number></property>
+   <property name="leftMargin"><number>32</number></property>
+   <property name="topMargin"><number>28</number></property>
+   <property name="rightMargin"><number>32</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+   <item>
+    <layout class="QHBoxLayout" name="headerLayout">
+     <item>
+      <layout class="QVBoxLayout" name="titleLayout">
+       <property name="spacing"><number>2</number></property>
+       <item>
+        <widget class="QLabel" name="title">
+         <property name="text"><string>Trophy Room</string></property>
+         <property name="role" stdset="0"><string>h1</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="countLabel">
+         <property name="text"><string/></property>
+         <property name="role" stdset="0"><string>muted</string></property>
+        </widget>
+       </item>
+      </layout>
+     </item>
+     <item>
+      <spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer>
+     </item>
+     <item>
+      <widget class="mom::RippleButton" name="allButton">
+       <property name="text"><string>All</string></property>
+       <property name="checkable"><bool>true</bool></property>
+       <property name="checked"><bool>true</bool></property>
+       <property name="kind" stdset="0"><string>chip</string></property>
+       <property name="toolTip"><string>Show every trophy</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="mom::RippleButton" name="leaguesButton">
+       <property name="text"><string>Leagues</string></property>
+       <property name="checkable"><bool>true</bool></property>
+       <property name="kind" stdset="0"><string>chip</string></property>
+       <property name="toolTip"><string>One trophy per league</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="mom::RippleButton" name="achievementsButton">
+       <property name="text"><string>Achievements</string></property>
+       <property name="checkable"><bool>true</bool></property>
+       <property name="kind" stdset="0"><string>chip</string></property>
+       <property name="toolTip"><string>Milestones and challenges</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QProgressBar" name="progress">
+     <property name="maximumSize"><size><width>16777215</width><height>8</height></size></property>
+     <property name="value"><number>0</number></property>
+     <property name="textVisible"><bool>false</bool></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QScrollArea" name="scroll">
+     <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+     <property name="widgetResizable"><bool>true</bool></property>
+     <widget class="QWidget" name="trophyContainer">
+      <layout class="QGridLayout" name="trophyGrid">
+       <property name="leftMargin"><number>0</number></property>
+       <property name="topMargin"><number>4</number></property>
+       <property name="rightMargin"><number>4</number></property>
+       <property name="bottomMargin"><number>24</number></property>
+       <property name="horizontalSpacing"><number>14</number></property>
+       <property name="verticalSpacing"><number>14</number></property>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>mom::RippleButton</class><extends>QPushButton</extends><header>fx.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>SettingsPage</class>
+ <widget class="QWidget" name="SettingsPage">
+  <property name="page" stdset="0"><bool>true</bool></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QScrollArea" name="scroll">
+     <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+     <property name="widgetResizable"><bool>true</bool></property>
+     <widget class="QWidget" name="content">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing"><number>16</number></property>
+       <property name="leftMargin"><number>32</number></property>
+       <property name="topMargin"><number>28</number></property>
+       <property name="rightMargin"><number>32</number></property>
+       <property name="bottomMargin"><number>32</number></property>
+       <item>
+        <widget class="QLabel" name="title">
+         <property name="text"><string>Settings</string></property>
+         <property name="role" stdset="0"><string>h1</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="appearanceCard">
+         <property name="card" stdset="0"><string>true</string></property>
+         <layout class="QFormLayout" name="appearanceForm">
+          <property name="horizontalSpacing"><number>24</number></property>
+          <property name="verticalSpacing"><number>12</number></property>
+          <property name="leftMargin"><number>24</number></property>
+          <property name="topMargin"><number>20</number></property>
+          <property name="rightMargin"><number>24</number></property>
+          <property name="bottomMargin"><number>20</number></property>
+          <item row="0" column="0" colspan="2">
+           <widget class="QLabel" name="appearanceTitle">
+            <property name="text"><string>APPEARANCE &amp; ACCESSIBILITY</string></property>
+            <property name="role" stdset="0"><string>eyebrow</string></property>
+           </widget>
+          </item>
+          <item row="1" column="0"><widget class="QLabel" name="themeLabel"><property name="text"><string>Theme</string></property><property name="buddy"><cstring>themeCombo</cstring></property></widget></item>
+          <item row="1" column="1"><widget class="QComboBox" name="themeCombo"><property name="toolTip"><string>Dark, light or high-contrast</string></property></widget></item>
+          <item row="2" column="0"><widget class="QLabel" name="fontLabel"><property name="text"><string>Text size</string></property><property name="buddy"><cstring>fontSlider</cstring></property></widget></item>
+          <item row="2" column="1">
+           <layout class="QHBoxLayout" name="fontRow">
+            <item><widget class="QSlider" name="fontSlider"><property name="minimum"><number>85</number></property><property name="maximum"><number>150</number></property><property name="singleStep"><number>5</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="toolTip"><string>Scale all text from 85% to 150%</string></property></widget></item>
+            <item><widget class="QLabel" name="fontValue"><property name="minimumSize"><size><width>48</width><height>0</height></size></property><property name="text"><string>100%</string></property></widget></item>
+           </layout>
+          </item>
+          <item row="3" column="0"><widget class="QLabel" name="motionLabel"><property name="text"><string>Motion</string></property></widget></item>
+          <item row="3" column="1"><widget class="QCheckBox" name="reduceMotionCheck"><property name="text"><string>Reduce motion (no idle animations or transitions)</string></property></widget></item>
+          <item row="4" column="0"><widget class="QLabel" name="languageLabel"><property name="text"><string>Language</string></property><property name="buddy"><cstring>languageCombo</cstring></property></widget></item>
+          <item row="4" column="1"><widget class="QComboBox" name="languageCombo"><property name="toolTip"><string>Takes full effect after a restart</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="workoutCard">
+         <property name="card" stdset="0"><string>true</string></property>
+         <layout class="QFormLayout" name="workoutForm">
+          <property name="horizontalSpacing"><number>24</number></property>
+          <property name="verticalSpacing"><number>12</number></property>
+          <property name="leftMargin"><number>24</number></property>
+          <property name="topMargin"><number>20</number></property>
+          <property name="rightMargin"><number>24</number></property>
+          <property name="bottomMargin"><number>20</number></property>
+          <item row="0" column="0" colspan="2"><widget class="QLabel" name="workoutTitle"><property name="text"><string>WORKOUT &amp; SOUND</string></property><property name="role" stdset="0"><string>eyebrow</string></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="restLabel"><property name="text"><string>Default rest</string></property><property name="buddy"><cstring>restSpin</cstring></property></widget></item>
+          <item row="1" column="1"><widget class="QSpinBox" name="restSpin"><property name="suffix"><string> s</string></property><property name="minimum"><number>15</number></property><property name="maximum"><number>600</number></property><property name="singleStep"><number>15</number></property></widget></item>
+          <item row="2" column="0"><widget class="QLabel" name="previewLabel"><property name="text"><string>Previews</string></property></widget></item>
+          <item row="2" column="1"><widget class="QCheckBox" name="previewAvatarCheck"><property name="text"><string>Show my avatar in exercise previews</string></property></widget></item>
+          <item row="3" column="0"><widget class="QLabel" name="soundLabel"><property name="text"><string>Sound</string></property></widget></item>
+          <item row="3" column="1"><widget class="QCheckBox" name="soundCheck"><property name="text"><string>Sound cues (rest timer, rank-up, trophies)</string></property></widget></item>
+          <item row="4" column="0"><widget class="QLabel" name="volumeLabel"><property name="text"><string>Volume</string></property><property name="buddy"><cstring>volumeSlider</cstring></property></widget></item>
+          <item row="4" column="1"><widget class="QSlider" name="volumeSlider"><property name="maximum"><number>100</number></property><property name="orientation"><enum>Qt::Horizontal</enum></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="remindersCard">
+         <property name="card" stdset="0"><string>true</string></property>
+         <layout class="QFormLayout" name="remindersForm">
+          <property name="horizontalSpacing"><number>24</number></property>
+          <property name="verticalSpacing"><number>12</number></property>
+          <property name="leftMargin"><number>24</number></property>
+          <property name="topMargin"><number>20</number></property>
+          <property name="rightMargin"><number>24</number></property>
+          <property name="bottomMargin"><number>20</number></property>
+          <item row="0" column="0" colspan="2"><widget class="QLabel" name="remindersTitle"><property name="text"><string>REMINDERS &amp; IDLE MODE</string></property><property name="role" stdset="0"><string>eyebrow</string></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="reminderLabel"><property name="text"><string>Daily reminder</string></property></widget></item>
+          <item row="1" column="1">
+           <layout class="QHBoxLayout" name="reminderRow">
+            <item><widget class="QCheckBox" name="remindersCheck"><property name="text"><string>Remind me if I haven't trained by</string></property></widget></item>
+            <item><widget class="QTimeEdit" name="reminderTime"><property name="displayFormat"><string>HH:mm</string></property></widget></item>
+            <item><spacer name="reminderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+           </layout>
+          </item>
+          <item row="2" column="0"><widget class="QLabel" name="idleLabel"><property name="text"><string>Screensaver</string></property><property name="buddy"><cstring>idleSpin</cstring></property></widget></item>
+          <item row="2" column="1"><widget class="QSpinBox" name="idleSpin"><property name="suffix"><string> min</string></property><property name="specialValueText"><string>Off</string></property><property name="maximum"><number>120</number></property><property name="toolTip"><string>Show your rank card after this many idle minutes</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="dataCard">
+         <property name="card" stdset="0"><string>true</string></property>
+         <layout class="QFormLayout" name="dataForm">
+          <property name="horizontalSpacing"><number>24</number></property>
+          <property name="verticalSpacing"><number>12</number></property>
+          <property name="leftMargin"><number>24</number></property>
+          <property name="topMargin"><number>20</number></property>
+          <property name="rightMargin"><number>24</number></property>
+          <property name="bottomMargin"><number>20</number></property>
+          <item row="0" column="0" colspan="2"><widget class="QLabel" name="dataTitle"><property name="text"><string>SYNC &amp; DATA</string></property><property name="role" stdset="0"><string>eyebrow</string></property></widget></item>
+          <item row="1" column="0"><widget class="QLabel" name="syncLabel"><property name="text"><string>Sync folder</string></property><property name="buddy"><cstring>syncFolderEdit</cstring></property></widget></item>
+          <item row="1" column="1">
+           <layout class="QHBoxLayout" name="syncRow">
+            <item><widget class="QLineEdit" name="syncFolderEdit"><property name="toolTip"><string>Point this at a shared/LAN/cloud folder to see friends' rank cards</string></property></widget></item>
+            <item><widget class="mom::RippleButton" name="browseSyncButton"><property name="text"><string>Browse…</string></property></widget></item>
+           </layout>
+          </item>
+          <item row="2" column="0"><widget class="QLabel" name="exercisesLabel"><property name="text"><string>Exercise packs</string></property></widget></item>
+          <item row="2" column="1">
+           <layout class="QHBoxLayout" name="packRow">
+            <item><widget class="mom::RippleButton" name="importExercisesButton"><property name="text"><string>Import exercises (JSON)…</string></property><property name="toolTip"><string>Add custom exercises from a plugin file</string></property></widget></item>
+            <item><widget class="mom::RippleButton" name="templateButton"><property name="text"><string>Save template…</string></property><property name="toolTip"><string>Write an example exercise pack to start from</string></property></widget></item>
+            <item><spacer name="packSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+           </layout>
+          </item>
+          <item row="3" column="0"><widget class="QLabel" name="folderLabel"><property name="text"><string>Data folder</string></property></widget></item>
+          <item row="3" column="1">
+           <layout class="QHBoxLayout" name="folderRow">
+            <item><widget class="QLabel" name="dataPathLabel"><property name="text"><string/></property><property name="role" stdset="0"><string>muted</string></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+            <item><widget class="mom::RippleButton" name="openDataButton"><property name="text"><string>Open</string></property></widget></item>
+            <item><spacer name="folderSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="aboutCard">
+         <property name="card" stdset="0"><string>true</string></property>
+         <layout class="QHBoxLayout" name="aboutLayout">
+          <property name="leftMargin"><number>24</number></property>
+          <property name="topMargin"><number>16</number></property>
+          <property name="rightMargin"><number>24</number></property>
+          <property name="bottomMargin"><number>16</number></property>
+          <item><widget class="mom::LogoWidget" name="aboutLogo"><property name="minimumSize"><size><width>160</width><height>80</height></size></property><property name="maximumSize"><size><width>160</width><height>80</height></size></property></widget></item>
+          <item><widget class="QLabel" name="aboutLabel"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property><property name="role" stdset="0"><string>muted</string></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <spacer name="bottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>mom::RippleButton</class><extends>QPushButton</extends><header>fx.h</header></customwidget>
+  <customwidget><class>mom::LogoWidget</class><extends>QWidget</extends><header>artwidgets.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

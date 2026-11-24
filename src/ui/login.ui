@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LoginPage</class>
+ <widget class="QWidget" name="LoginPage">
+  <property name="page" stdset="0"><bool>true</bool></property>
+  <layout class="QHBoxLayout" name="rootLayout">
+   <property name="spacing"><number>48</number></property>
+   <property name="leftMargin"><number>64</number></property>
+   <property name="topMargin"><number>48</number></property>
+   <property name="rightMargin"><number>64</number></property>
+   <property name="bottomMargin"><number>48</number></property>
+   <item>
+    <layout class="QVBoxLayout" name="heroLayout">
+     <property name="spacing"><number>16</number></property>
+     <item>
+      <spacer name="heroTop"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+     </item>
+     <item>
+      <widget class="mom::LogoWidget" name="logo">
+       <property name="minimumSize"><size><width>420</width><height>270</height></size></property>
+       <property name="toolTip"><string>Momentum — hover the skulls</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="tagline">
+       <property name="text"><string>Every rep counts. Every rank is earned.</string></property>
+       <property name="alignment"><set>Qt::AlignCenter</set></property>
+       <property name="role" stdset="0"><string>h2</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="subtitle">
+       <property name="text"><string>55 leagues from Wood I to Black Crystal VII. Train at the gym or at home, climb, and share your rank card.</string></property>
+       <property name="alignment"><set>Qt::AlignCenter</set></property>
+       <property name="wordWrap"><bool>true</bool></property>
+       <property name="role" stdset="0"><string>muted</string></property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="heroBottom"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QFrame" name="loginCard">
+     <property name="minimumSize"><size><width>400</width><height>0</height></size></property>
+     <property name="maximumSize"><size><width>440</width><height>16777215</height></size></property>
+     <property name="card" stdset="0"><string>true</string></property>
+     <layout class="QVBoxLayout" name="cardLayout">
+      <property name="spacing"><number>10</number></property>
+      <property name="leftMargin"><number>28</number></property>
+      <property name="topMargin"><number>28</number></property>
+      <property name="rightMargin"><number>28</number></property>
+      <property name="bottomMargin"><number>28</number></property>
+      <item>
+       <widget class="QLabel" name="title">
+        <property name="text"><string>Welcome back</string></property>
+        <property name="role" stdset="0"><string>h1</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="profilesEyebrow">
+        <property name="text"><string>PROFILES ON THIS COMPUTER</string></property>
+        <property name="role" stdset="0"><string>eyebrow</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QListWidget" name="profileList">
+        <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+        <property name="maximumSize"><size><width>16777215</width><height>190</height></size></property>
+        <property name="toolTip"><string>Pick a profile to fill in the username</string></property>
+        <property name="viewMode"><enum>QListView::IconMode</enum></property>
+        <property name="flow"><enum>QListView::LeftToRight</enum></property>
+        <property name="wrapping" stdset="0"><bool>false</bool></property>
+        <property name="iconSize"><size><width>72</width><height>110</height></size></property>
+        <property name="spacing"><number>8</number></property>
+        <property name="movement"><enum>QListView::Static</enum></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="usernameLabel">
+        <property name="text"><string>Username</string></property>
+        <property name="buddy"><cstring>usernameEdit</cstring></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="usernameEdit">
+        <property name="placeholderText"><string>e.g. andrei</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="passwordLabel">
+        <property name="text"><string>Password</string></property>
+        <property name="buddy"><cstring>passwordEdit</cstring></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLineEdit" name="passwordEdit">
+        <property name="echoMode"><enum>QLineEdit::Password</enum></property>
+        <property name="placeholderText"><string>••••••••</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="errorLabel">
+        <property name="text"><string/></property>
+        <property name="wordWrap"><bool>true</bool></property>
+        <property name="role" stdset="0"><string>danger</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="mom::RippleButton" name="signInButton">
+        <property name="text"><string>Sign in</string></property>
+        <property name="toolTip"><string>Sign in (Enter)</string></property>
+        <property name="kind" stdset="0"><string>primary</string></property>
+        <property name="default"><bool>true</bool></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="mom::RippleButton" name="createButton">
+        <property name="text"><string>Create a new profile</string></property>
+        <property name="toolTip"><string>Start the onboarding wizard</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="mom::RippleButton" name="importButton">
+        <property name="text"><string>Import a .fitprofile…</string></property>
+        <property name="toolTip"><string>Restore a profile exported from Momentum</string></property>
+        <property name="kind" stdset="0"><string>ghost</string></property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="cardSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="securityLabel">
+        <property name="text"><string/></property>
+        <property name="wordWrap"><bool>true</bool></property>
+        <property name="role" stdset="0"><string>faint</string></property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>mom::LogoWidget</class><extends>QWidget</extends><header>artwidgets.h</header></customwidget>
+  <customwidget><class>mom::RippleButton</class><extends>QPushButton</extends><header>fx.h</header></customwidget>
+ </customwidgets>
+ <tabstops>
+  <tabstop>profileList</tabstop>
+  <tabstop>usernameEdit</tabstop>
+  <tabstop>passwordEdit</tabstop>
+  <tabstop>signInButton</tabstop>
+  <tabstop>createButton</tabstop>
+  <tabstop>importButton</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>

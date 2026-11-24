@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DashboardPage</class>
+ <widget class="QWidget" name="DashboardPage">
+  <property name="page" stdset="0"><bool>true</bool></property>
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QScrollArea" name="scroll">
+     <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+     <property name="widgetResizable"><bool>true</bool></property>
+     <widget class="QWidget" name="scrollContent">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing"><number>20</number></property>
+       <property name="leftMargin"><number>32</number></property>
+       <property name="topMargin"><number>28</number></property>
+       <property name="rightMargin"><number>32</number></property>
+       <property name="bottomMargin"><number>40</number></property>
+       <item>
+        <layout class="QHBoxLayout" name="headerLayout">
+         <property name="spacing"><number>12</number></property>
+         <item>
+          <layout class="QVBoxLayout" name="greetingLayout">
+           <property name="spacing"><number>2</number></property>
+           <item>
+            <widget class="QLabel" name="greeting">
+             <property name="text"><string>Welcome back</string></property>
+             <property name="role" stdset="0"><string>h1</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="dateLabel">
+             <property name="text"><string/></property>
+             <property name="role" stdset="0"><string>muted</string></property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer>
+         </item>
+         <item>
+          <widget class="mom::RippleButton" name="startHomeButton">
+           <property name="text"><string>Home workout</string></property>
+           <property name="toolTip"><string>Build a bodyweight workout (Ctrl+H)</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="mom::RippleButton" name="startGymButton">
+           <property name="text"><string>Start gym workout</string></property>
+           <property name="toolTip"><string>Build a gym workout (Ctrl+N)</string></property>
+           <property name="kind" stdset="0"><string>primary</string></property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="mom::ResponsiveGrid" name="grid">
+         <widget class="QFrame" name="leagueCard">
+          <property name="card" stdset="0"><string>hero</string></property>
+          <property name="span" stdset="0"><string>12,12,12</string></property>
+          <layout class="QGridLayout" name="leagueLayout">
+           <property name="leftMargin"><number>28</number></property>
+           <property name="topMargin"><number>22</number></property>
+           <property name="rightMargin"><number>20</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <property name="horizontalSpacing"><number>28</number></property>
+           <property name="verticalSpacing"><number>8</number></property>
+           <item row="0" column="0" rowspan="7">
+            <widget class="mom::EmblemWidget" name="emblem">
+             <property name="minimumSize"><size><width>190</width><height>190</height></size></property>
+             <property name="maximumSize"><size><width>230</width><height>230</height></size></property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <spacer name="heroTopSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+           </item>
+           <item row="1" column="1">
+            <widget class="QLabel" name="leagueEyebrow">
+             <property name="text"><string>CURRENT LEAGUE</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QLabel" name="leagueName">
+             <property name="text"><string>Wood I</string></property>
+             <property name="role" stdset="0"><string>display</string></property>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="mom::XpBar" name="xpBar">
+             <property name="minimumSize"><size><width>120</width><height>34</height></size></property>
+             <property name="toolTip"><string>Progress to the next league</string></property>
+            </widget>
+           </item>
+           <item row="4" column="1">
+            <widget class="QLabel" name="xpLabel">
+             <property name="text"><string/></property>
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="role" stdset="0"><string>muted</string></property>
+            </widget>
+           </item>
+           <item row="5" column="1">
+            <widget class="QLabel" name="statsLabel">
+             <property name="text"><string/></property>
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="role" stdset="0"><string>statstrip</string></property>
+            </widget>
+           </item>
+           <item row="6" column="1">
+            <widget class="QLabel" name="decayLabel">
+             <property name="text"><string/></property>
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="role" stdset="0"><string>danger</string></property>
+            </widget>
+           </item>
+           <item row="7" column="1">
+            <spacer name="heroBottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+           </item>
+           <item row="0" column="2" rowspan="7">
+            <widget class="mom::AvatarWidget" name="avatar">
+             <property name="minimumSize"><size><width>200</width><height>270</height></size></property>
+             <property name="maximumSize"><size><width>260</width><height>300</height></size></property>
+             <property name="toolTip"><string>Your avatar evolves with your league</string></property>
+            </widget>
+           </item>
+           <item row="7" column="2">
+            <widget class="mom::RippleButton" name="editAvatarButton">
+             <property name="text"><string>Customise avatar</string></property>
+             <property name="toolTip"><string>Open the avatar editor</string></property>
+             <property name="kind" stdset="0"><string>ghost</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="programCard">
+          <property name="card" stdset="0"><string>true</string></property>
+          <property name="span" stdset="0"><string>8,8,12</string></property>
+          <layout class="QVBoxLayout" name="programOuter">
+           <property name="spacing"><number>8</number></property>
+           <property name="leftMargin"><number>24</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>24</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="programEyebrow">
+             <property name="text"><string>TRAINING PROGRAM</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="programBody">
+             <layout class="QVBoxLayout" name="programLayout">
+              <property name="spacing"><number>8</number></property>
+              <property name="leftMargin"><number>0</number></property>
+              <property name="topMargin"><number>0</number></property>
+              <property name="rightMargin"><number>0</number></property>
+              <property name="bottomMargin"><number>0</number></property>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="streakCard">
+          <property name="card" stdset="0"><string>true</string></property>
+          <property name="span" stdset="0"><string>4,4,12</string></property>
+          <layout class="QVBoxLayout" name="streakLayout">
+           <property name="spacing"><number>6</number></property>
+           <property name="leftMargin"><number>22</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>22</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="streakEyebrow">
+             <property name="text"><string>STREAK</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="mom::StreakRing" name="streakRing">
+             <property name="minimumSize"><size><width>150</width><height>160</height></size></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="streakInfo">
+             <property name="text"><string/></property>
+             <property name="alignment"><set>Qt::AlignCenter</set></property>
+             <property name="wordWrap"><bool>true</bool></property>
+             <property name="role" stdset="0"><string>faint</string></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="questsCard">
+          <property name="card" stdset="0"><string>true</string></property>
+          <property name="span" stdset="0"><string>8,8,12</string></property>
+          <layout class="QVBoxLayout" name="questsOuter">
+           <property name="leftMargin"><number>24</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>24</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="questsEyebrow">
+             <property name="text"><string>DAILY &amp; WEEKLY QUESTS</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="questsList">
+             <layout class="QVBoxLayout" name="questsLayout">
+              <property name="spacing"><number>10</number></property>
+              <property name="leftMargin"><number>0</number></property>
+              <property name="topMargin"><number>6</number></property>
+              <property name="rightMargin"><number>0</number></property>
+              <property name="bottomMargin"><number>0</number></property>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="actionsCard">
+          <property name="card" stdset="0"><string>true</string></property>
+          <property name="span" stdset="0"><string>4,4,12</string></property>
+          <layout class="QVBoxLayout" name="actionsOuter">
+           <property name="leftMargin"><number>24</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>24</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="actionsEyebrow">
+             <property name="text"><string>QUICK ACTIONS</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QGridLayout" name="actionsGrid">
+             <property name="spacing"><number>10</number></property>
+             <item row="0" column="0">
+              <widget class="mom::RippleButton" name="resumeButton">
+               <property name="text"><string>Resume workout</string></property>
+               <property name="toolTip"><string>Continue the workout that was in progress</string></property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="mom::RippleButton" name="measureButton">
+               <property name="text"><string>Log measurement</string></property>
+               <property name="toolTip"><string>Record weight, waist and arms</string></property>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="mom::RippleButton" name="rankCardButton">
+               <property name="text"><string>Export rank card</string></property>
+               <property name="toolTip"><string>Save a shareable PNG of your rank</string></property>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="mom::RippleButton" name="ladderButton">
+               <property name="text"><string>View the ladder</string></property>
+               <property name="toolTip"><string>See all 55 leagues</string></property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <spacer name="actionsSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="heatCard">
+          <property name="card" stdset="0"><string>true</string></property>
+          <property name="span" stdset="0"><string>12,12,12</string></property>
+          <layout class="QVBoxLayout" name="heatLayout">
+           <property name="leftMargin"><number>24</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>24</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="heatEyebrow">
+             <property name="text"><string>TRAINING CALENDAR</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="mom::HeatmapWidget" name="heatmap">
+             <property name="minimumSize"><size><width>0</width><height>150</height></size></property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QFrame" name="recentCard">
+          <property name="card" stdset="0"><string>true</string></property>
+          <property name="span" stdset="0"><string>12,12,12</string></property>
+          <layout class="QVBoxLayout" name="recentOuter">
+           <property name="leftMargin"><number>24</number></property>
+           <property name="topMargin"><number>18</number></property>
+           <property name="rightMargin"><number>24</number></property>
+           <property name="bottomMargin"><number>18</number></property>
+           <item>
+            <widget class="QLabel" name="recentEyebrow">
+             <property name="text"><string>RECENT SESSIONS</string></property>
+             <property name="role" stdset="0"><string>eyebrow</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="recentList">
+             <layout class="QVBoxLayout" name="recentLayout">
+              <property name="spacing"><number>4</number></property>
+              <property name="leftMargin"><number>0</number></property>
+              <property name="topMargin"><number>4</number></property>
+              <property name="rightMargin"><number>0</number></property>
+              <property name="bottomMargin"><number>0</number></property>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+       <item>
+        <spacer name="bottomSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>mom::RippleButton</class><extends>QPushButton</extends><header>fx.h</header></customwidget>
+  <customwidget><class>mom::ResponsiveGrid</class><extends>QWidget</extends><header>fx.h</header><container>1</container></customwidget>
+  <customwidget><class>mom::EmblemWidget</class><extends>QWidget</extends><header>artwidgets.h</header></customwidget>
+  <customwidget><class>mom::AvatarWidget</class><extends>QWidget</extends><header>artwidgets.h</header></customwidget>
+  <customwidget><class>mom::XpBar</class><extends>QWidget</extends><header>gauges.h</header></customwidget>
+  <customwidget><class>mom::StreakRing</class><extends>QWidget</extends><header>gauges.h</header></customwidget>
+  <customwidget><class>mom::HeatmapWidget</class><extends>QWidget</extends><header>gauges.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
