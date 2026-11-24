@@ -109,6 +109,10 @@ jobs:
 
           cmake --install build-android --prefix build-android/install
 
+          mkdir -p build-android/install/libs/arm64-v8a
+          cp build-android/install/lib/libMomentum_arm64-v8a.so \
+             build-android/install/libs/arm64-v8a/libMomentum_arm64-v8a.so
+
           "$ANDROIDDEPLOYQT" \
             --input "$SETTINGS" \
             --output build-android/install \
