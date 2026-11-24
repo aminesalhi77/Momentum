@@ -2,6 +2,7 @@
 <!-- Qt for Android manifest template (Qt 6.7+). The %%INSERT_*%% placeholders are filled in by
      androiddeployqt from the CMake target properties (see QT_ANDROID_* in CMakeLists.txt). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.momentum.fitness"
     android:installLocation="auto"
     android:versionCode="-- %%INSERT_VERSION_CODE%% --"
     android:versionName="-- %%INSERT_VERSION_NAME%% --">
