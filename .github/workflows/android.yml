@@ -11,37 +11,96 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Qt for Android
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: 6.5.3
-          host: linux
-          target: android
-          arch: android_arm64_v8a
-
-      - name: Setup Java
-        uses: actions/setup-java@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - name: Install build tools
-        run: sudo apt-get install -y ninja-build
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build cmake git wget unzip xz-utils zip
 
-      - name: Configure CMake
+      - name: Install Android SDK command-line tools
+        run: |
+          mkdir -p $HOME/android-sdk/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O $HOME/android-sdk/cmdline-tools/tools.zip
+          unzip -q $HOME/android-sdk/cmdline-tools/tools.zip -d $HOME/android-sdk/cmdline-tools
+          mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
+
+      - name: Set Android SDK environment
+        run: |
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager "ndk;27.0.12077973"
+
+      - name: Set NDK environment
+        run: |
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
+
+      - name: Install Python and aqtinstall
+        run: |
+          pip install aqtinstall
+
+      - name: Install Qt for Android (target)
+        run: |
+          python -m aqt install-qt linux android 6.5.3 android_arm64_v8a --outputdir $HOME/Qt
+
+      - name: Install Qt for desktop (host tools)
+        run: |
+          python -m aqt install-qt linux desktop 6.5.3 gcc_64 --outputdir $HOME/Qt
+
+      - name: Set Qt paths
+        run: |
+          echo "QT_ANDROID=$HOME/Qt/6.5.3/android_arm64_v8a" >> $GITHUB_ENV
+          echo "QT_HOST_PATH=$HOME/Qt/6.5.3/gcc_64" >> $GITHUB_ENV
+
+      - name: Diagnose Qt installation
+        run: |
+          echo "QT_ANDROID=$QT_ANDROID"
+          echo "QT_HOST_PATH=$QT_HOST_PATH"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+          echo "--- Qt Android toolchain search ---"
+          find "$QT_ANDROID" -name "qt.toolchain.cmake" 2>/dev/null || echo "qt.toolchain.cmake NOT found"
+          echo "--- Qt Android cmake dir ---"
+          ls "$QT_ANDROID/lib/cmake/Qt6/" 2>/dev/null || echo "No Qt6 cmake directory at expected path"
+          echo "--- Qt host tools ---"
+          ls "$QT_HOST_PATH/bin/uic" "$QT_HOST_PATH/bin/rcc" "$QT_HOST_PATH/bin/moc" 2>/dev/null || echo "Host tools (uic/rcc/moc) not found"
+
+      - name: Configure CMake for Android
         run: |
           cmake -S . -B build-android -G Ninja \
-            -DCMAKE_TOOLCHAIN_FILE=$QT_ANDROID/lib/cmake/Qt6/qt.toolchain.cmake \
-            -DQT_HOST_PATH=$QT_DESKTOP \
-            -DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT \
-            -DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT \
+            -DCMAKE_TOOLCHAIN_FILE="$QT_ANDROID/lib/cmake/Qt6/qt.toolchain.cmake" \
+            -DQT_HOST_PATH="$QT_HOST_PATH" \
+            -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
+            -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
+            -DCMAKE_MAKE_PROGRAM=ninja \
             -DMOMENTUM_BUILD_TESTS=OFF -DMOMENTUM_BUILD_TOOLS=OFF -DMOMENTUM_USE_SODIUM=OFF
 
       - name: Build APK
-        run: cmake --build build-android --target apk
+        run: |
+          cmake --build build-android --target apk -v
+
+      - name: Find APK artifact
+        id: find_apk
+        run: |
+          APK_PATH=$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name '*.apk' 2>/dev/null | head -1)
+          if [ -z "$APK_PATH" ]; then
+            echo "No APK found!"
+            exit 1
+          fi
+          echo "APK_PATH=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "Found APK: $APK_PATH"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Momentum-android-arm64
-          path: build-android/*.apk
+          path: ${{ steps.find_apk.outputs.APK_PATH }}
