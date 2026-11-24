@@ -205,6 +205,9 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         set(MOMENTUM_WIN_RC src/app/momentum.rc)      # exe icon in Explorer / taskbar
     endif()
     qt_add_executable(momentum WIN32 MACOSX_BUNDLE src/main.cpp ${MOMENTUM_WIN_RC})
+    qt_add_android_apk(TARGET momentum
+    APK_FILE_NAME Momentum
+)
     target_link_libraries(momentum PRIVATE momentum_app)
     if(ANDROID)
         # Android package: manifest, launcher icons (assets/brand → android/res) and versioning.
