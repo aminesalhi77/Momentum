@@ -91,9 +91,18 @@ jobs:
       - name: Install APK via androiddeployqt
         run: |
           QT_ANDROID=$HOME/Qt/6.5.3/android_arm64_v8a
-          ANDROIDDEPLOYQT=$(find "$QT_ANDROID" "$HOME/Qt/6.5.3/gcc_64" -type f -name androiddeployqt | head -n 1)
+
+          SETTINGS=$(find build-android -type f -name '*deployment-settings*.json' -print -quit)
+          if [ -z "$SETTINGS" ]; then
+            echo "Deployment settings JSON was not generated."
+            find build-android -type f -name '*.json' -print
+            exit 1
+          fi
+          echo "Using deployment settings: $SETTINGS"
+
+          ANDROIDDEPLOYQT=$(find "$QT_ANDROID" "$QT_HOST_PATH" -type f -name androiddeployqt -print -quit)
           if [ -z "$ANDROIDDEPLOYQT" ]; then
-            echo "androiddeployqt not found!"
+            echo "androiddeployqt was not found."
             exit 1
           fi
           echo "Using androiddeployqt: $ANDROIDDEPLOYQT"
@@ -101,7 +110,7 @@ jobs:
           cmake --install build-android --prefix build-android/install
 
           "$ANDROIDDEPLOYQT" \
-            --input build-android/install/android-momentum-deployment-settings.json \
+            --input "$SETTINGS" \
             --output build-android/install \
             --apk \
             --jdk "$JAVA_HOME" \
