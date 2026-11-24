@@ -88,6 +88,10 @@ jobs:
         run: |
           cmake --build build-android --target momentum -v
 
+      - name: Validate AndroidManifest.xml
+        run: |
+          python3 -c "import xml.etree.ElementTree; xml.etree.ElementTree.parse('android/AndroidManifest.xml'); print('AndroidManifest.xml is valid XML')"
+
       - name: Install APK via androiddeployqt
         run: |
           QT_ANDROID=$HOME/Qt/6.5.3/android_arm64_v8a

@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!-- Qt for Android manifest template (Qt 6.7+). The -- %%INSERT_*%% -- placeholders are filled in by
+<!-- Qt for Android manifest template (Qt 6.7+). The %%INSERT_*%% placeholders are filled in by
      androiddeployqt from the CMake target properties (see QT_ANDROID_* in CMakeLists.txt). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     android:installLocation="auto"
