@@ -12,6 +12,7 @@ QJsonObject AvatarLook::toJson() const
         {"beard", beard}, {"glasses", glasses}, {"heightCm", heightCm}, {"weightKg", weightKg},
         {"outfitId", outfitId}, {"outfitColor", outfitColor},
         {"species", species}, {"headwear", headwear}, {"facePaint", facePaint}, {"neckwear", neckwear}, {"background", background},
+        {"eyeShape", eyeShape}, {"noseShape", noseShape}, {"cheekShape", cheekShape}, {"jawShape", jawShape}, {"browStyle", browStyle},
         {"muscleDefLevel", muscleDefLevel}, {"auraLevel", auraLevel}, {"poseId", poseId}};
 }
 
@@ -33,6 +34,11 @@ AvatarLook AvatarLook::fromJson(const QJsonObject &o)
     a.facePaint = qBound(0, o.value("facePaint").toInt(0), 15);
     a.neckwear = qBound(0, o.value("neckwear").toInt(0), 15);
     a.background = qBound(0, o.value("background").toInt(0), 15);
+    a.eyeShape = qBound(0, o.value("eyeShape").toInt(0), 4);
+    a.noseShape = qBound(0, o.value("noseShape").toInt(0), 4);
+    a.cheekShape = qBound(0, o.value("cheekShape").toInt(0), 3);
+    a.jawShape = qBound(0, o.value("jawShape").toInt(0), 4);
+    a.browStyle = qBound(0, o.value("browStyle").toInt(0), 4);
     a.muscleDefLevel = qBound(0, o.value("muscleDefLevel").toInt(0), 5);
     a.auraLevel = qBound(0, o.value("auraLevel").toInt(0), 4);
     a.poseId = qBound(0, o.value("poseId").toInt(0), 5);

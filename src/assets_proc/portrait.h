@@ -20,7 +20,8 @@
 namespace mom::art {
 
 enum class PortraitMood { Determined = 0, FiredUp, Sweaty, Tired };
-enum class PortraitSlot { Species = 0, Headwear, Eyewear, FacePaint, Neckwear, Background, Hair, Beard };
+enum class PortraitSlot { Species = 0, Headwear, Eyewear, FacePaint, Neckwear, Background, Hair, Beard,
+                          EyeShape, Nose, Cheeks, Jaw, Brows, Count };
 
 struct PortraitSpec {
     AvatarLook look;
@@ -29,6 +30,7 @@ struct PortraitSpec {
     double time = 0.0;           // seconds: blinking, aura, fired-up flames
     bool frame = true;           // league frame ring
     bool background = true;
+    double zoom = 1.0;           // > 1 = close-up on the face (editor thumbnails for face shapes)
 };
 
 void paintPortrait(QPainter *p, const QRectF &r, const PortraitSpec &s);

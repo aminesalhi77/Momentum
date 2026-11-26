@@ -95,6 +95,12 @@ struct AvatarLook {
     int facePaint = 0;
     int neckwear = 0;
     int background = 0;
+    // face shaping (human-style heads: human, orc, cyborg)
+    int eyeShape = 0;                  // almond, round, narrow, hooded, wide
+    int noseShape = 0;                 // straight, button, broad, hooked, small
+    int cheekShape = 0;                // soft, high cheekbones, round, hollow
+    int jawShape = 0;                  // square, oval, round, pointed, wide
+    int browStyle = 0;                 // straight, arched, thick, thin, angled
     // derived from rank (persisted so rank cards / friends render the same avatar)
     int muscleDefLevel = 0;            // 0..5
     int auraLevel = 0;                 // 0..4

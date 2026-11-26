@@ -51,6 +51,10 @@ public:
     void setProgram(int profileId, const QString &key);
     void advanceProgram(int profileId, int dayCount);
 
+    // generic per-feature flags and small values (onboarding, seasons, widget …)
+    QVariant value(const QString &key, const QVariant &def = {}) const { return m_s.value(key, def); }
+    void setValue(const QString &key, const QVariant &v) { put(key, v); }
+
 signals:
     void changed(const QString &key);
 

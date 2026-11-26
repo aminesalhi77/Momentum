@@ -13,9 +13,29 @@ using namespace mom;
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
+    if (argc > 2 && QString::fromLocal8Bit(argv[2]) == QLatin1String("--backgrounds")) {
+        // animation frames of every background: <out>_NN.png, a 4 × 3 grid per frame
+        for (int f = 0; f < 24; ++f) {
+            QImage img(4 * 220, 3 * 220, QImage::Format_ARGB32_Premultiplied);
+            img.fill(QColor(0x0B0F19));
+            QPainter p(&img);
+            for (int b = 0; b < 12; ++b) {
+                art::PortraitSpec s;
+                s.look.species = (b * 5) % 16;
+                s.look.hairStyle = 3;
+                s.look.background = b;
+                s.leagueIndex = 30;
+                s.time = 2.0 + f / 8.0;
+                art::paintPortrait(&p, QRectF((b % 4) * 220 + 10, (b / 4) * 220 + 10, 200, 200), s);
+            }
+            p.end();
+            img.save(QString::fromLocal8Bit(argv[1]) + QStringLiteral("_%1.png").arg(f, 2, 10, QLatin1Char('0')));
+        }
+        return 0;
+    }
     const QString out = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QStringLiteral("portraits.png");
     const int cell = 220, cols = 8;
-    QImage img(cols * cell, 4 * cell, QImage::Format_ARGB32_Premultiplied);
+    QImage img(cols * cell, 6 * cell, QImage::Format_ARGB32_Premultiplied);
     img.fill(QColor(0x0B0F19));
     QPainter p(&img);
     auto draw = [&](int i, art::PortraitSpec s) {
@@ -54,6 +74,27 @@ int main(int argc, char **argv)
         s.mood = art::PortraitMood(i % 4);
         s.leagueIndex = i * 7;
         draw(24 + i, s);
+    }
+    for (int i = 0; i < 8; ++i) {   // row 5: face shaping on the same human
+        art::PortraitSpec s;
+        s.look.hairStyle = 2 + i % 6;
+        s.look.eyeShape = i % 5;
+        s.look.noseShape = (i + 2) % 5;
+        s.look.cheekShape = i % 4;
+        s.look.jawShape = (i + 1) % 5;
+        s.look.browStyle = (i + 3) % 5;
+        s.look.eyeColor = i;
+        s.look.skinTone = (i * 3) % 10;
+        s.look.hairColor = i;
+        s.leagueIndex = 14;
+        draw(32 + i, s);
+    }
+    for (int i = 0; i < 8; ++i) {   // row 6: the newer backgrounds
+        art::PortraitSpec s;
+        s.look.species = (i * 5) % 16;
+        s.look.background = 6 + i % 6;
+        s.leagueIndex = 54;
+        draw(40 + i, s);
     }
     p.end();
     return img.save(out) ? 0 : 1;

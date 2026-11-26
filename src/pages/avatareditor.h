@@ -63,9 +63,10 @@ private:
     AvatarWidget *m_preview;
     QLabel *m_unlockHint;
     SwatchRow *m_skin, *m_eyes, *m_hairColor, *m_outfitColor;
-    QButtonGroup *m_groups[8] = {};
-    QVector<PortraitChoice *> m_tiles[8];
-    Row m_rows[8];
+    static constexpr int kSlotCount = 13;   // art::PortraitSlot::Count
+    QButtonGroup *m_groups[kSlotCount] = {};
+    QVector<PortraitChoice *> m_tiles[kSlotCount];
+    Row m_rows[kSlotCount];
     QTimer m_thumbTimer;
     bool m_syncing = false;
 };

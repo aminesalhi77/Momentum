@@ -77,6 +77,7 @@ private:
     QFrame *m_bottomBar = nullptr;
     QVector<QToolButton *> m_tabs;
     bool m_compact = false;
+    bool m_onboardChecked = false;
     bool m_swipeArmed = false;
     QString m_programPending;           // program whose day was loaded into the builder
     QPointF m_swipeFrom;

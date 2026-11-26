@@ -54,7 +54,29 @@ const Item kNeck[] = {
 const Item kBackground[] = {
     {QT_TRANSLATE_NOOP("Portrait", "League colours"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Gym"), 0},
     {QT_TRANSLATE_NOOP("Portrait", "Sunset"), 1}, {QT_TRANSLATE_NOOP("Portrait", "Neon grid"), 2},
-    {QT_TRANSLATE_NOOP("Portrait", "Inferno"), 4}, {QT_TRANSLATE_NOOP("Portrait", "Galaxy"), 6}};
+    {QT_TRANSLATE_NOOP("Portrait", "Inferno"), 4}, {QT_TRANSLATE_NOOP("Portrait", "Galaxy"), 6},
+    {QT_TRANSLATE_NOOP("Portrait", "Ocean"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Forest"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "City night"), 1}, {QT_TRANSLATE_NOOP("Portrait", "Snow peaks"), 2},
+    {QT_TRANSLATE_NOOP("Portrait", "Stadium lights"), 3}, {QT_TRANSLATE_NOOP("Portrait", "Comic burst"), 5}};
+const Item kEyeShape[] = {
+    {QT_TRANSLATE_NOOP("Portrait", "Almond"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Round"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Narrow"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Hooded"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Wide"), 0}};
+const Item kNose[] = {
+    {QT_TRANSLATE_NOOP("Portrait", "Straight"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Button"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Broad"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Hooked"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Small"), 0}};
+const Item kCheeks[] = {
+    {QT_TRANSLATE_NOOP("Portrait", "Soft"), 0}, {QT_TRANSLATE_NOOP("Portrait", "High cheekbones"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Round"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Hollow"), 0}};
+const Item kJaw[] = {
+    {QT_TRANSLATE_NOOP("Portrait", "Square"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Oval"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Round"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Pointed"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Wide"), 0}};
+const Item kBrows[] = {
+    {QT_TRANSLATE_NOOP("Portrait", "Straight"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Arched"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Thick"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Thin"), 0},
+    {QT_TRANSLATE_NOOP("Portrait", "Angled"), 0}};
 
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 
@@ -67,6 +89,11 @@ const Item *table(PortraitSlot s, int *n)
     case PortraitSlot::FacePaint: *n = count(kPaint); return kPaint;
     case PortraitSlot::Neckwear: *n = count(kNeck); return kNeck;
     case PortraitSlot::Background: *n = count(kBackground); return kBackground;
+    case PortraitSlot::EyeShape: *n = count(kEyeShape); return kEyeShape;
+    case PortraitSlot::Nose: *n = count(kNose); return kNose;
+    case PortraitSlot::Cheeks: *n = count(kCheeks); return kCheeks;
+    case PortraitSlot::Jaw: *n = count(kJaw); return kJaw;
+    case PortraitSlot::Brows: *n = count(kBrows); return kBrows;
     default: *n = 0; return nullptr;
     }
 }
@@ -204,7 +231,10 @@ void eyes(const Ctx &c, const Geo &g)
             break;
         }
         default: {
-            const double w = g.eyeR * (g.eyeKind == 0 ? 1.15 : 1.0), h = g.eyeR * (tired ? 0.45 : 0.82);
+            // human eye shapes: almond, round, narrow, hooded, wide
+            static const double ew[] = {1.15, 1.0, 1.28, 1.15, 1.32}, eh[] = {0.82, 1.05, 0.58, 0.70, 0.92};
+            const int es = g.eyeKind == 0 ? qBound(0, c.s.look.eyeShape, 4) : 0;
+            const double w = g.eyeR * (g.eyeKind == 0 ? ew[es] : 1.0), h = g.eyeR * (tired ? 0.45 : (g.eyeKind == 0 ? eh[es] : 0.82));
             QPainterPath a;   // determined almond: flatter top edge
             a.moveTo(x - w, y + 2);
             a.quadTo(x, y - h * 1.25, x + w, y - 2 * side);
@@ -220,6 +250,9 @@ void eyes(const Ctx &c, const Geo &g)
             flat(p, ell(x - 6, y - 8, ir * 0.24, ir * 0.24), QColor(255, 255, 255, 230));
             p->restore();
             stroke(p, a, kInk, 10);
+            if (g.eyeKind == 0 && es == 3)   // hooded: a heavy lid line over the eye
+                stroke(p, [&] { QPainterPath q; q.moveTo(x - w * 1.05, y - h * 0.55); q.quadTo(x, y - h * 1.5, x + w * 1.05, y - h * 0.45); return q; }(),
+                       c.fur.darker(150), 9);
             if (c.s.mood == PortraitMood::FiredUp) {   // fire in the eyes
                 QColor f(0xFF6A1F);
                 f.setAlphaF(0.55 + 0.25 * std::sin(c.t * 9 + side));
@@ -229,11 +262,18 @@ void eyes(const Ctx &c, const Geo &g)
         }
         // brows: angled in for determination, lifted when tired
         if (g.eyeKind != 3) {
-            const double inY = tired ? g.browY - 4 : g.browY + 16, outY = tired ? g.browY + 10 : g.browY - 6;
+            // brow styles (humanoid heads): straight, arched, thick, thin, angled; mood tilts them
+            const int bs = g.eyeKind == 0 ? qBound(0, c.s.look.browStyle, 4) : 4;
+            const double tilt = tired ? -1.0 : (bs == 4 ? 1.4 : 0.8);
+            const double inY = g.browY + 14 * tilt, outY = g.browY - 6 * tilt + (tired ? 14 : 0);
+            const double xo = 500 + side * (g.eyeDx + g.eyeR * 1.3), xi = 500 + side * (g.eyeDx - g.eyeR * 1.1);
             QPainterPath b;
-            b.moveTo(500 + side * (g.eyeDx - g.eyeR * 1.3), outY);
-            b.lineTo(500 + side * (g.eyeDx + g.eyeR * 1.1 - 2 * g.eyeR * 1.2) + side * g.eyeR * 0.2, inY);
-            stroke(p, b, g.eyeKind == 2 ? QColor(0x2A0A0A) : kInk, 22);
+            b.moveTo(xo, outY);
+            const double arch = bs == 1 ? 26 : 8;
+            b.quadTo((xo + xi) / 2, (outY + inY) / 2 - arch, xi, inY);
+            static const double widths[] = {20, 16, 30, 10, 22};
+            const QColor bc = g.eyeKind == 2 ? QColor(0x2A0A0A) : (g.eyeKind == 0 ? hairColor(c.s.look.hairColor).darker(130) : kInk);
+            stroke(p, b, bc, widths[bs]);
         }
     }
 }
@@ -328,14 +368,33 @@ Geo drawHead(const Ctx &c)
         } else {
             for (int side : {-1, 1}) ear(p, 500 + side * 188, 440, 34, 52, f, f.darker(120));
         }
-        QPainterPath head;   // strong jaw
-        head.moveTo(310, 400);
-        head.cubicTo(300, 230, 420, 190, 500, 190);
-        head.cubicTo(580, 190, 700, 230, 690, 400);
-        head.cubicTo(688, 520, 640, 620, 560, 648);
-        head.quadTo(500, 668, 440, 648);
-        head.cubicTo(360, 620, 312, 520, 310, 400);
+        // head outline from the face-shape choices: cheek width at the cheekbones, jaw corner, chin
+        static const double cheekW[] = {186, 198, 202, 180};
+        static const double jawW[] = {168, 140, 170, 118, 190}, chinW[] = {70, 48, 88, 24, 96}, chinY[] = {660, 668, 652, 680, 656};
+        const int cs = qBound(0, c.s.look.cheekShape, 3), js = qBound(0, c.s.look.jawShape, 4);
+        const double cw = cheekW[cs], jw = jawW[js], chw = chinW[js], chy = chinY[js];
+        QPainterPath head;
+        head.moveTo(500 - cw + 4, 420);
+        head.cubicTo(500 - cw - 6, 240, 420, 190, 500, 190);
+        head.cubicTo(580, 190, 500 + cw + 6, 240, 500 + cw - 4, 420);
+        head.cubicTo(500 + cw - 2, 500, 500 + jw + 8, 560, 500 + jw, 600);
+        head.cubicTo(500 + jw - 10, 630, 500 + chw + 20, chy - 6, 500 + chw, chy);
+        head.quadTo(500, chy + (js == 3 ? 8 : 18), 500 - chw, chy);
+        head.cubicTo(500 - chw - 20, chy - 6, 500 - jw + 10, 630, 500 - jw, 600);
+        head.cubicTo(500 - jw - 8, 560, 500 - cw + 2, 500, 500 - cw + 4, 420);
+        head.closeSubpath();
         shape(p, head, f);
+        if (cs == 1 || cs == 3) {   // cheekbone accents
+            QColor sh = f.darker(cs == 3 ? 135 : 118);
+            for (int side : {-1, 1})
+                stroke(p, [&] { QPainterPath q; q.moveTo(500 + side * (cw - 40), 470); q.quadTo(500 + side * (cw - 70), 520, 500 + side * (cw - 60), 560); return q; }(),
+                       sh, cs == 3 ? 12 : 8);
+        }
+        if (cs == 2) for (int side : {-1, 1}) {   // round, rosy cheeks
+            QColor blush(0xF472B6);
+            blush.setAlphaF(0.22);
+            flat(p, ell(500 + side * 110, 515, 42, 26), blush);
+        }
         if (sp == Cyborg) {   // metal half
             p->save();
             p->setClipPath(head);
@@ -351,10 +410,31 @@ Geo drawHead(const Ctx &c)
             for (int side : {-1, 1})
                 shape(p, spike({500 + side * 52., 590.}, {500 + side * 64., 520.}, {500 + side * 78., 590.}, 4), QColor(0xF4EBD0), 0.2);
         }
-        // nose
-        stroke(p, [&] { QPainterPath q; q.moveTo(492, 440); q.quadTo(476, 500, 500, 506); q.quadTo(516, 508, 526, 500); return q; }(),
-               f.darker(160), 10);
-        g.eyeY = 425; g.eyeDx = 80; g.eyeR = 31; g.browY = 374; g.mouthY = 568; g.topY = 196; g.halfW = 192; g.chinY = 660;
+        // nose: straight, button, broad, hooked, small
+        {
+            const QColor nc = f.darker(160);
+            QPainterPath q;
+            switch (qBound(0, c.s.look.noseShape, 4)) {
+            case 1:   // button
+                q.moveTo(484, 494); q.quadTo(500, 512, 516, 494);
+                flat(p, ell(500, 492, 16, 12), f.darker(115));
+                break;
+            case 2:   // broad
+                q.moveTo(494, 440); q.lineTo(486, 486);
+                q.moveTo(462, 500); q.quadTo(474, 518, 500, 516); q.quadTo(526, 518, 538, 500);
+                break;
+            case 3:   // hooked
+                q.moveTo(496, 432); q.quadTo(528, 470, 516, 500); q.quadTo(504, 512, 488, 502);
+                break;
+            case 4:   // small
+                q.moveTo(490, 488); q.quadTo(500, 500, 512, 490);
+                break;
+            default:  // straight
+                q.moveTo(492, 440); q.quadTo(476, 500, 500, 506); q.quadTo(516, 508, 526, 500);
+            }
+            stroke(p, q, nc, 10);
+        }
+        g.eyeY = 425; g.eyeDx = 80; g.eyeR = 31; g.browY = 374; g.mouthY = 568; g.topY = 196; g.halfW = 192; g.chinY = chy;
         g.eyeKind = 0;
         if (sp == Orc) g.iris = QColor(0xE11D48);
         if (sp == Cyborg) { g.glow = QColor(0xFF2A3C); }
@@ -1031,68 +1111,389 @@ void drawNeck(const Ctx &c)
     }
 }
 
+// ------------------------------------------------------------------ animated scenes
+// Every background is a small illustrated scene with its own motion, driven only by time so
+// thumbnails, rank cards and the live portrait agree. Layers: sky → far → near → light/particles.
+namespace bg {
+double fr(double x) { return x - std::floor(x); }
+double rnd(int i) { const double v = std::sin(i * 91.7 + 12.3) * 43758.5453; return v - std::floor(v); }
+QColor a(QColor c, double al) { c.setAlphaF(qBound(0.0, al, 1.0)); return c; }
+
+void sky(QPainter *p, std::initializer_list<std::pair<double, QRgb>> stops)
+{
+    QLinearGradient g(0, 0, 0, 1000);
+    for (const auto &[pos, col] : stops) g.setColorAt(pos, QColor(col));
+    p->fillRect(QRectF(0, 0, 1000, 1000), g);
+}
+
+void glowAt(QPainter *p, QPointF c, double r, QColor col, double alpha)
+{
+    QRadialGradient g(c, r);
+    g.setColorAt(0, a(col, alpha));
+    g.setColorAt(1, a(col, 0));
+    p->setPen(Qt::NoPen);
+    p->setBrush(g);
+    p->drawEllipse(c, r, r);
+}
+
+// soft rounded hills / ridges as one filled band
+QPainterPath ridge(double base, double amp, double freq, double phase, double jag = 0)
+{
+    QPainterPath r;
+    r.moveTo(0, 1000);
+    for (int x = 0; x <= 1000; x += 20) {
+        const double y = base - amp * (0.5 + 0.5 * std::sin(x * freq + phase)) - jag * std::abs(std::sin(x * freq * 3.1 + phase * 2));
+        r.lineTo(x, y);
+    }
+    r.lineTo(1000, 1000);
+    r.closeSubpath();
+    return r;
+}
+
+void stars(QPainter *p, int n, double t, double maxY, double size = 3)
+{
+    p->setPen(Qt::NoPen);
+    for (int i = 0; i < n; ++i) {
+        const double tw = 0.35 + 0.65 * std::abs(std::sin(t * (0.8 + rnd(i) * 1.6) + i));
+        p->setBrush(a(Qt::white, tw));
+        const double r = size * (0.5 + rnd(i + 7));
+        p->drawEllipse(QPointF(rnd(i + 11) * 1000, rnd(i + 23) * maxY), r, r);
+    }
+}
+
+void cloud(QPainter *p, double x, double y, double s, QColor col)
+{
+    QPainterPath c;
+    c.addEllipse(QPointF(x, y), 90 * s, 42 * s);
+    c.addEllipse(QPointF(x - 60 * s, y + 10 * s), 60 * s, 32 * s);
+    c.addEllipse(QPointF(x + 64 * s, y + 8 * s), 66 * s, 34 * s);
+    c.addEllipse(QPointF(x + 10 * s, y - 28 * s), 58 * s, 40 * s);
+    p->setPen(Qt::NoPen);
+    p->setBrush(col);
+    p->drawPath(c.simplified());
+}
+} // namespace bg
+
 void drawBackground(const Ctx &c, const QColor &glow)
 {
+    using namespace bg;
     QPainter *p = c.p;
-    const QRectF all(0, 0, 1000, 1000);
+    const double t = c.t;
+    p->save();
+    p->setPen(Qt::NoPen);
     switch (c.s.look.background) {
-    case 1: {   // gym: dark wall, plates
-        p->fillRect(all, QColor(0x1F2329));
-        for (int i = 0; i < 4; ++i) shape(p, ell(140 + i * 240, 840, 90, 90), QColor(0x2E333B), 0.3, false);
-        stroke(p, [&] { QPainterPath q; q.moveTo(0, 840); q.lineTo(1000, 840); return q; }(), QColor(0x4B5563), 18);
-        break;
-    }
-    case 2: {   // sunset
-        QLinearGradient g(0, 0, 0, 1000);
-        g.setColorAt(0, QColor(0x3B0764));
-        g.setColorAt(0.55, QColor(0xDB2777));
-        g.setColorAt(1, QColor(0xF59E0B));
-        p->fillRect(all, g);
-        flat(p, ell(500, 760, 260, 260), QColor(255, 214, 102, 170));
-        break;
-    }
-    case 3: {   // neon grid
-        p->fillRect(all, QColor(0x0B0420));
-        for (int i = 0; i <= 10; ++i) {
-            stroke(p, [&] { QPainterPath q; q.moveTo(500, 560); q.lineTo(-400 + i * 180, 1000); return q; }(), QColor(236, 72, 153, 140), 4);
-            stroke(p, [&] { QPainterPath q; const double y = 560 + std::pow(i / 10.0, 2) * 440; q.moveTo(0, y); q.lineTo(1000, y); return q; }(), QColor(34, 211, 238, 110), 3);
+    case 1: {   // gym at night: brick wall, a rack of plates, a sweeping spotlight and dust
+        sky(p, {{0, 0x1A1D24}, {1, 0x0B0D12}});
+        for (int row = 0; row < 14; ++row)
+            for (int col = 0; col < 9; ++col) {
+                QPainterPath b;
+                b.addRoundedRect(col * 120 - (row % 2) * 60 - 10, row * 52, 112, 46, 6, 6);
+                flat(p, b, QColor(0x232731));
+            }
+        const double sweep = 500 + 320 * std::sin(t * 0.5);
+        QPainterPath beam;
+        beam.moveTo(sweep - 40, 0);
+        beam.lineTo(sweep + 40, 0);
+        beam.lineTo(sweep + 260, 1000);
+        beam.lineTo(sweep - 260, 1000);
+        beam.closeSubpath();
+        QLinearGradient lg(0, 0, 0, 1000);
+        lg.setColorAt(0, a(QColor(0xFFF1D6), 0.30));
+        lg.setColorAt(1, a(QColor(0xFFF1D6), 0.02));
+        p->setBrush(lg);
+        p->drawPath(beam);
+        flat(p, [&] { QPainterPath r; r.addRect(0, 820, 1000, 30); return r; }(), QColor(0x3B4252));
+        for (int i = 0; i < 6; ++i) {
+            const double x = 90 + i * 165, r = 70 + (i % 3) * 14;
+            shape(p, ell(x, 820 - r * 0.2, r * 0.32, r), i % 2 ? QColor(0x7E0F1B) : QColor(0x1F2127), 0.5, false);
+        }
+        for (int i = 0; i < 30; ++i) {   // dust in the beam
+            const double ph = fr(t * 0.03 * (1 + rnd(i)) + rnd(i + 3));
+            glowAt(p, QPointF(sweep + (rnd(i + 5) - 0.5) * 300, 1000 - ph * 1000), 5, QColor(0xFFF1D6), 0.6 * std::sin(ph * M_PI));
         }
         break;
     }
-    case 4: {   // inferno
-        QLinearGradient g(0, 0, 0, 1000);
-        g.setColorAt(0, QColor(0x1C0505));
-        g.setColorAt(1, QColor(0x7F1D1D));
-        p->fillRect(all, g);
+    case 2: {   // tropical sunset: glowing sun with rays, drifting clouds, palms, birds
+        sky(p, {{0, 0x2E1065}, {0.45, 0xBE185D}, {0.75, 0xF97316}, {1, 0xFDE68A}});
+        for (int i = 0; i < 12; ++i) {
+            const double ang = i * M_PI / 12 + t * 0.05;
+            QPainterPath ray;
+            ray.moveTo(500, 720);
+            ray.lineTo(500 + std::cos(ang - 0.05) * 900, 720 - std::sin(ang - 0.05) * 900);
+            ray.lineTo(500 + std::cos(ang + 0.05) * 900, 720 - std::sin(ang + 0.05) * 900);
+            ray.closeSubpath();
+            p->setBrush(a(QColor(0xFDE68A), 0.10));
+            p->drawPath(ray);
+        }
+        glowAt(p, QPointF(500, 720), 360, QColor(0xFDE047), 0.55);
+        flat(p, ell(500, 720, 170, 170), QColor(0xFDBA74));
+        for (int i = 0; i < 4; ++i) {
+            const double x = fr(t * (0.015 + 0.01 * i) + i * 0.27) * 1400 - 200;
+            cloud(p, x, 180 + i * 90, 0.9 - i * 0.12, a(QColor(0xFBCFE8), 0.45));
+        }
+        flat(p, ridge(880, 40, 0.01, 0), QColor(0x3B0A2A));
+        for (int side : {-1, 1}) {   // palm trees
+            const double bx = 500 + side * 390;
+            stroke(p, [&] { QPainterPath q; q.moveTo(bx, 1000); q.quadTo(bx + side * 30, 800, bx - side * 10, 640); return q; }(), QColor(0x1E0A1A), 26);
+            for (int k = 0; k < 5; ++k) {
+                const double ang = -M_PI / 2 + (k - 2) * 0.55 + 0.05 * std::sin(t * 1.4 + k);
+                QPainterPath leaf;
+                leaf.moveTo(bx - side * 10, 640);
+                leaf.quadTo(bx - side * 10 + std::cos(ang) * 120 + 40, 640 + std::sin(ang) * 60 - 30, bx - side * 10 + std::cos(ang) * 190, 640 + std::sin(ang) * 40 + 60);
+                stroke(p, leaf, QColor(0x1E0A1A), 22);
+            }
+        }
+        for (int i = 0; i < 3; ++i) {   // birds
+            const double x = fr(t * 0.04 + i * 0.3) * 1200 - 100, y = 300 + i * 40, flap = 12 * std::sin(t * 6 + i);
+            stroke(p, [&] { QPainterPath q; q.moveTo(x - 20, y - flap); q.quadTo(x - 8, y - 6, x, y); q.quadTo(x + 8, y - 6, x + 20, y - flap); return q; }(), QColor(0x2E1065), 5);
+        }
+        break;
+    }
+    case 3: {   // synthwave: striped sun, scrolling grid, stars
+        sky(p, {{0, 0x0B0420}, {0.55, 0x3B0764}, {0.62, 0x0B0420}});
+        stars(p, 40, t, 500);
+        QLinearGradient sun(0, 260, 0, 600);
+        sun.setColorAt(0, QColor(0xFDE047));
+        sun.setColorAt(1, QColor(0xEC4899));
+        QPainterPath disc;
+        disc.addEllipse(QPointF(500, 440), 200, 200);
+        for (int i = 0; i < 6; ++i) {
+            QPainterPath gap;
+            gap.addRect(250, 460 + i * 26 + i * i * 2, 500, 6 + i * 2);
+            disc = disc.subtracted(gap);
+        }
+        p->setBrush(sun);
+        p->drawPath(disc);
+        glowAt(p, QPointF(500, 440), 330, QColor(0xEC4899), 0.25);
+        flat(p, [&] { QPainterPath r; r.addRect(0, 600, 1000, 400); return r; }(), QColor(0x12052E));
+        for (int i = 0; i <= 14; ++i)
+            stroke(p, [&] { QPainterPath q; q.moveTo(500, 600); q.lineTo(-900 + i * 200, 1000); return q; }(), a(QColor(0xEC4899), 0.7), 4);
+        const double scroll = fr(t * 0.35);
         for (int i = 0; i < 9; ++i) {
+            const double k = fr((i + scroll) / 9.0), y = 600 + k * k * 400;
+            stroke(p, [&] { QPainterPath q; q.moveTo(0, y); q.lineTo(1000, y); return q; }(), a(QColor(0x22D3EE), 0.25 + 0.6 * k), 2 + 3 * k);
+        }
+        break;
+    }
+    case 4: {   // inferno: layered flames that lick upward, rising embers, heat haze
+        sky(p, {{0, 0x0A0203}, {0.6, 0x450A0A}, {1, 0x9A3412}});
+        for (int layer = 0; layer < 3; ++layer) {
             QPainterPath f;
-            const double x = 60 + i * 110, hgt = 260 + 120 * std::sin(c.t * 3 + i * 1.7);
-            f.moveTo(x - 60, 1000);
-            f.quadTo(x - 50, 1000 - hgt * 0.6, x, 1000 - hgt);
-            f.quadTo(x + 50, 1000 - hgt * 0.6, x + 60, 1000);
-            flat(p, f, QColor(249, 115, 22, 150));
+            f.moveTo(0, 1000);
+            for (int x = 0; x <= 1000; x += 25) {
+                const double h = 260 + layer * 90 + 120 * std::sin(x * 0.018 + t * (2.2 + layer) + layer)
+                                 + 60 * std::sin(x * 0.05 - t * (3.1 + layer));
+                f.lineTo(x, 1000 - h * (1.0 - layer * 0.25));
+            }
+            f.lineTo(1000, 1000);
+            f.closeSubpath();
+            static const QRgb cols[] = {0xB91C1C, 0xF97316, 0xFACC15};
+            flat(p, f, a(QColor(cols[layer]), 0.75));
+        }
+        for (int i = 0; i < 40; ++i) {
+            const double ph = fr(t * (0.12 + 0.1 * rnd(i)) + rnd(i + 2));
+            glowAt(p, QPointF(rnd(i + 9) * 1000 + std::sin(t * 2 + i) * 20, 1000 - ph * 1000), 7, QColor(0xFDBA74), std::sin(ph * M_PI));
         }
         break;
     }
-    case 5: {   // galaxy
-        QRadialGradient g(QPointF(650, 300), 800);
-        g.setColorAt(0, QColor(0x4C1D95));
-        g.setColorAt(1, QColor(0x05030F));
-        p->fillRect(all, g);
-        for (int i = 0; i < 60; ++i) {
-            const double x = std::fmod(i * 137.5, 1000), y = std::fmod(i * 263.3, 1000);
-            const double a = 0.4 + 0.6 * std::abs(std::sin(c.t * 1.5 + i));
-            flat(p, ell(x, y, 3 + (i % 3), 3 + (i % 3)), QColor(255, 255, 255, int(255 * a)));
+    case 5: {   // galaxy: nebula clouds, spiral arm, twinkling stars, a shooting star
+        sky(p, {{0, 0x05030F}, {1, 0x0F0A2A}});
+        glowAt(p, QPointF(300 + 40 * std::sin(t * 0.2), 300), 420, QColor(0x7C3AED), 0.45);
+        glowAt(p, QPointF(720, 620 + 30 * std::cos(t * 0.17)), 380, QColor(0xDB2777), 0.35);
+        glowAt(p, QPointF(620, 220), 260, QColor(0x0EA5E9), 0.30);
+        p->save();
+        p->translate(500, 480);
+        p->rotate(t * 3);
+        for (int i = 0; i < 160; ++i) {
+            const double r = 20 + i * 2.6, ang = i * 0.28;
+            p->setBrush(a(QColor(0xE9D5FF), 0.25 + 0.5 * rnd(i)));
+            p->drawEllipse(QPointF(std::cos(ang) * r, std::sin(ang) * r * 0.55), 2.2, 2.2);
+        }
+        p->restore();
+        stars(p, 70, t, 1000, 2.6);
+        const double sp = fr(t * 0.12);
+        if (sp < 0.25) {
+            const QPointF h(1100 - sp * 3600, 80 + sp * 1600);
+            stroke(p, [&] { QPainterPath q; q.moveTo(h); q.lineTo(h + QPointF(160, -70)); return q; }(), a(Qt::white, 1 - sp * 4), 4);
         }
         break;
     }
-    default: {  // league colours
-        QRadialGradient g(QPointF(500, 380), 720);
-        g.setColorAt(0, glow.lighter(120));
-        g.setColorAt(1, glow.darker(320));
-        p->fillRect(all, g);
+    case 6: {   // ocean: sunlit sea, rolling waves, sparkle, gulls
+        sky(p, {{0, 0x38BDF8}, {0.45, 0x7DD3FC}, {0.46, 0x0284C7}, {1, 0x0C4A6E}});
+        glowAt(p, QPointF(760, 200), 200, QColor(0xFEF9C3), 0.8);
+        flat(p, ell(760, 200, 70, 70), QColor(0xFEF9C3));
+        cloud(p, fr(t * 0.02) * 1300 - 150, 150, 0.8, a(Qt::white, 0.85));
+        for (int i = 0; i < 6; ++i) {
+            const double y = 520 + i * 85;
+            QPainterPath w;
+            w.moveTo(0, 1000);
+            for (int x = 0; x <= 1000; x += 20) w.lineTo(x, y + 14 * std::sin(x * 0.02 + t * (1.4 + i * 0.2) + i));
+            w.lineTo(1000, 1000);
+            w.closeSubpath();
+            flat(p, w, a(QColor(i % 2 ? 0x0369A1 : 0x0284C7), 0.55));
+            stroke(p, [&] { QPainterPath q; for (int x = 0; x <= 1000; x += 20) { const double yy = y + 14 * std::sin(x * 0.02 + t * (1.4 + i * 0.2) + i); if (x == 0) q.moveTo(x, yy); else q.lineTo(x, yy); } return q; }(),
+                   a(Qt::white, 0.35), 4);
+        }
+        for (int i = 0; i < 18; ++i)
+            glowAt(p, QPointF(620 + rnd(i) * 300, 480 + rnd(i + 4) * 200), 6, Qt::white, std::pow(std::abs(std::sin(t * 3 + i)), 8));
+        break;
+    }
+    case 7: {   // enchanted forest: light shafts, layered pines, drifting fireflies
+        sky(p, {{0, 0x064E3B}, {1, 0x022C22}});
+        for (int i = 0; i < 4; ++i) {
+            QPainterPath shaft;
+            const double x = 150 + i * 240 + 30 * std::sin(t * 0.3 + i);
+            shaft.moveTo(x, 0);
+            shaft.lineTo(x + 60, 0);
+            shaft.lineTo(x + 220, 1000);
+            shaft.lineTo(x + 100, 1000);
+            shaft.closeSubpath();
+            p->setBrush(a(QColor(0xD9F99D), 0.07 + 0.04 * std::sin(t + i)));
+            p->drawPath(shaft);
+        }
+        for (int row = 0; row < 3; ++row) {
+            static const QRgb cols[] = {0x14532D, 0x166534, 0x052E16};
+            for (int i = 0; i < 8; ++i) {
+                const double x = i * 140 + row * 60 - 60, base = 640 + row * 160, h = 420 - row * 70;
+                QPainterPath tree;
+                for (int k = 0; k < 3; ++k) {
+                    const double ty = base - h + k * h * 0.28;
+                    tree.addPolygon(QPolygonF({QPointF(x, ty), QPointF(x - 70 - k * 20, ty + h * 0.42), QPointF(x + 70 + k * 20, ty + h * 0.42)}));
+                }
+                flat(p, tree.simplified(), QColor(cols[row]));
+            }
+        }
+        for (int i = 0; i < 22; ++i) {
+            const QPointF q(rnd(i) * 1000 + 40 * std::sin(t * 0.7 + i), 300 + rnd(i + 3) * 650 + 30 * std::cos(t * 0.9 + i * 2));
+            glowAt(p, q, 16, QColor(0xFDE047), 0.35 + 0.6 * std::abs(std::sin(t * 2 + i)));
+        }
+        break;
+    }
+    case 8: {   // city at night: moon, skyline with flickering windows, light trails on a bridge
+        sky(p, {{0, 0x020617}, {0.7, 0x1E1B4B}, {1, 0x312E81}});
+        stars(p, 30, t, 400);
+        glowAt(p, QPointF(800, 180), 160, QColor(0xFEF3C7), 0.35);
+        flat(p, ell(800, 180, 60, 60), QColor(0xFEF3C7));
+        for (int layer = 0; layer < 2; ++layer)
+            for (int i = 0; i < 11; ++i) {
+                const double w = 80 + rnd(i + layer * 20) * 60, x = i * 95 - 30 + layer * 40;
+                const double h = (layer ? 220 : 320) + rnd(i * 3 + layer) * 300;
+                QPainterPath b;
+                b.addRect(x, 1000 - h, w, h);
+                flat(p, b, layer ? QColor(0x0F0C29) : QColor(0x1E1B4B));
+                if (layer == 0) for (int wy = 0; wy < int(h / 46) - 1; ++wy)
+                    for (int wx = 0; wx < int(w / 26); ++wx) {
+                        const bool on = std::sin(i * 13.0 + wy * 7.0 + wx * 3.0 + std::floor(t * 0.6 + rnd(wx + wy))) > 0.1;
+                        if (on) flat(p, [&] { QPainterPath r; r.addRect(x + 8 + wx * 26, 1000 - h + 18 + wy * 46, 13, 20); return r; }(), QColor(0xFDE68A));
+                    }
+            }
+        for (int i = 0; i < 6; ++i) {   // light trails
+            const double x = fr(t * 0.25 + i / 6.0) * 1300 - 150;
+            stroke(p, [&] { QPainterPath q; q.moveTo(x, 940 + (i % 2) * 22); q.lineTo(x + 140, 940 + (i % 2) * 22); return q; }(),
+                   i % 2 ? QColor(0xF87171) : QColor(0xFEF3C7), 6);
+        }
+        break;
+    }
+    case 9: {   // snow peaks under an aurora: aurora ribbons wave, snow falls
+        sky(p, {{0, 0x0B1026}, {0.6, 0x1E3A5F}, {1, 0x93C5FD}});
+        stars(p, 40, t, 450);
+        for (int k = 0; k < 3; ++k) {
+            QPainterPath aur;
+            for (int x = 0; x <= 1000; x += 20) {
+                const double y = 220 + k * 50 + 60 * std::sin(x * 0.006 + t * 0.6 + k) + 20 * std::sin(x * 0.02 - t);
+                if (x == 0) aur.moveTo(x, y); else aur.lineTo(x, y);
+            }
+            static const QRgb cols[] = {0x34D399, 0x22D3EE, 0xA78BFA};
+            stroke(p, aur, a(QColor(cols[k]), 0.35), 50 - k * 10);
+        }
+        flat(p, ridge(760, 360, 0.006, 0.8, 40), QColor(0x334155));
+        flat(p, ridge(860, 260, 0.009, 2.2, 30), QColor(0x475569));
+        flat(p, ridge(960, 120, 0.012, 4.0, 10), QColor(0xE2E8F0));
+        for (int i = 0; i < 70; ++i) {
+            const double ph = fr(t * (0.05 + 0.04 * rnd(i)) + rnd(i + 1));
+            const QPointF q(fr(rnd(i + 8) + std::sin(t * 0.5 + i) * 0.02) * 1000, ph * 1000);
+            p->setBrush(a(Qt::white, 0.8));
+            p->drawEllipse(q, 3 + 3 * rnd(i), 3 + 3 * rnd(i));
+        }
+        break;
+    }
+    case 10: {  // stadium night: crossing floodlight beams, crowd camera flashes, pitch
+        sky(p, {{0, 0x020617}, {0.7, 0x0F172A}, {1, 0x14532D}});
+        for (int side : {-1, 1})
+            for (int k = 0; k < 2; ++k) {
+                const double ang = side * (0.35 + 0.12 * std::sin(t * 0.6 + k + side));
+                QPainterPath beam;
+                const QPointF o(500 + side * 470, 40 + k * 50);
+                beam.moveTo(o);
+                beam.lineTo(o + QPointF(std::sin(-ang - 0.12) * 1200, std::cos(ang + 0.12) * 1200));
+                beam.lineTo(o + QPointF(std::sin(-ang + 0.12) * 1200, std::cos(ang - 0.12) * 1200));
+                beam.closeSubpath();
+                QRadialGradient bgr(o, 1200);
+                bgr.setColorAt(0, a(Qt::white, 0.22));
+                bgr.setColorAt(1, a(Qt::white, 0));
+                p->setBrush(bgr);
+                p->drawPath(beam);
+                glowAt(p, o, 60, QColor(0xFFFBEB), 0.9);
+            }
+        flat(p, [&] { QPainterPath r; r.addRect(0, 560, 1000, 240); return r; }(), QColor(0x111827));
+        for (int i = 0; i < 160; ++i) {   // crowd + flashes
+            const QPointF q(rnd(i) * 1000, 580 + rnd(i + 2) * 200);
+            const bool flash = std::sin(t * 2.3 + i * 17.0) > 0.985;
+            p->setBrush(flash ? QColor(0xFFFFFF) : a(QColor(0x64748B), 0.6));
+            p->drawEllipse(q, flash ? 7 : 4, flash ? 7 : 4);
+        }
+        flat(p, [&] { QPainterPath r; r.addRect(0, 800, 1000, 200); return r; }(), QColor(0x166534));
+        for (int i = 0; i < 6; ++i) flat(p, [&] { QPainterPath r; r.addRect(0, 800 + i * 34, 1000, 17); return r; }(), QColor(0x15803D));
+        break;
+    }
+    case 11: {  // comic burst: spinning rays, halftone dots, a pulsing POW star
+        p->fillRect(QRectF(0, 0, 1000, 1000), QColor(0xFACC15));
+        p->save();
+        p->translate(500, 460);
+        p->rotate(t * 10);
+        for (int i = 0; i < 24; ++i) {
+            const double r1 = i * 2 * M_PI / 24, r2 = r1 + M_PI / 24;
+            p->setBrush(i % 2 ? QColor(0xF97316) : QColor(0xFDE047));
+            p->drawPolygon(QPolygonF({QPointF(0, 0), QPointF(std::cos(r1) * 900, std::sin(r1) * 900), QPointF(std::cos(r2) * 900, std::sin(r2) * 900)}));
+        }
+        p->restore();
+        for (int y = 0; y < 1000; y += 40)
+            for (int x = (y / 40) % 2 * 20; x < 1000; x += 40) {
+                const double d = std::hypot(x - 500, y - 460) / 700;
+                p->setBrush(a(QColor(0xB45309), 0.10 + 0.25 * d));
+                p->drawEllipse(QPointF(x, y), 3 + 6 * d, 3 + 6 * d);
+            }
+        const double pulse = 1.0 + 0.08 * std::sin(t * 5);
+        for (const QPointF &q : {QPointF(170, 190), QPointF(840, 250)}) {
+            p->save();
+            p->translate(q);
+            p->scale(pulse, pulse);
+            shape(p, starPath(QPointF(0, 0), 10, 95, 55), QColor(0xEF4444), 0.3);
+            p->restore();
+        }
+        break;
+    }
+    default: {  // league colours: a slow light-ray burst in the league's glow with floating motes
+        QRadialGradient g(QPointF(500, 380), 760);
+        g.setColorAt(0, glow.lighter(125));
+        g.setColorAt(1, glow.darker(340));
+        p->fillRect(QRectF(0, 0, 1000, 1000), g);
+        p->save();
+        p->translate(500, 420);
+        p->rotate(t * 4);
+        for (int i = 0; i < 16; ++i) {
+            const double r1 = i * 2 * M_PI / 16, r2 = r1 + M_PI / 32;
+            p->setBrush(a(glow.lighter(160), 0.10));
+            p->drawPolygon(QPolygonF({QPointF(0, 0), QPointF(std::cos(r1) * 900, std::sin(r1) * 900), QPointF(std::cos(r2) * 900, std::sin(r2) * 900)}));
+        }
+        p->restore();
+        for (int i = 0; i < 24; ++i) {
+            const double ph = fr(t * (0.04 + 0.03 * rnd(i)) + rnd(i + 5));
+            glowAt(p, QPointF(rnd(i + 1) * 1000, 1000 - ph * 1000), 10, glow.lighter(170), 0.6 * std::sin(ph * M_PI));
+        }
     }
     }
+    p->restore();
 }
 
 void drawAura(const Ctx &c, int level, const QColor &glow)
@@ -1186,6 +1587,12 @@ QString slotName(PortraitSlot slot)
     case PortraitSlot::Background: return QCoreApplication::translate("Portrait", "Background");
     case PortraitSlot::Hair: return QCoreApplication::translate("Portrait", "Hair");
     case PortraitSlot::Beard: return QCoreApplication::translate("Portrait", "Beard");
+    case PortraitSlot::EyeShape: return QCoreApplication::translate("Portrait", "Eye shape");
+    case PortraitSlot::Nose: return QCoreApplication::translate("Portrait", "Nose");
+    case PortraitSlot::Cheeks: return QCoreApplication::translate("Portrait", "Cheeks");
+    case PortraitSlot::Jaw: return QCoreApplication::translate("Portrait", "Jawline");
+    case PortraitSlot::Brows: return QCoreApplication::translate("Portrait", "Eyebrows");
+    case PortraitSlot::Count: break;
     }
     return {};
 }
@@ -1193,7 +1600,9 @@ QString slotName(PortraitSlot slot)
 bool slotApplies(PortraitSlot slot, int species)
 {
     const bool humanoid = species == Human || species == Orc || species == Cyborg;
-    if (slot == PortraitSlot::Hair || slot == PortraitSlot::Beard) return humanoid;
+    if (slot == PortraitSlot::Hair || slot == PortraitSlot::Beard || slot == PortraitSlot::EyeShape || slot == PortraitSlot::Nose
+        || slot == PortraitSlot::Cheeks || slot == PortraitSlot::Jaw || slot == PortraitSlot::Brows)
+        return humanoid;
     return true;
 }
 
@@ -1225,6 +1634,11 @@ void paintPortrait(QPainter *p, const QRectF &r, const PortraitSpec &s)
     p->setRenderHint(QPainter::Antialiasing, true);
     p->translate(r.center().x() - side / 2, r.center().y() - side / 2);
     p->scale(side / 1000.0, side / 1000.0);
+    if (s.zoom > 1.0) {   // close-up on the face (head centre after the 1.22 head scale)
+        p->translate(500, 500);
+        p->scale(s.zoom, s.zoom);
+        p->translate(-500, -520);
+    }
     Ctx c{p, s, furFor(s.look.species, s.look.skinTone), s.time};
 
     QPainterPath disc;

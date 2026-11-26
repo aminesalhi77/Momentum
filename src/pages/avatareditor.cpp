@@ -130,7 +130,10 @@ void PortraitChoice::paintEvent(QPaintEvent *)
 // ---------------------------------------------------------------- editor
 
 namespace {
-const art::PortraitSlot kItemSlots[] = {art::PortraitSlot::Hair, art::PortraitSlot::Beard, art::PortraitSlot::Headwear,
+constexpr int kSlots = int(art::PortraitSlot::Count);
+const art::PortraitSlot kItemSlots[] = {art::PortraitSlot::EyeShape, art::PortraitSlot::Brows, art::PortraitSlot::Nose,
+                                        art::PortraitSlot::Cheeks, art::PortraitSlot::Jaw,
+                                        art::PortraitSlot::Hair, art::PortraitSlot::Beard, art::PortraitSlot::Headwear,
                                         art::PortraitSlot::Eyewear, art::PortraitSlot::FacePaint, art::PortraitSlot::Neckwear,
                                         art::PortraitSlot::Background};
 
@@ -145,6 +148,12 @@ int &field(AvatarLook &l, art::PortraitSlot s)
     case art::PortraitSlot::Background: return l.background;
     case art::PortraitSlot::Hair: return l.hairStyle;
     case art::PortraitSlot::Beard: return l.beard;
+    case art::PortraitSlot::EyeShape: return l.eyeShape;
+    case art::PortraitSlot::Nose: return l.noseShape;
+    case art::PortraitSlot::Cheeks: return l.cheekShape;
+    case art::PortraitSlot::Jaw: return l.jawShape;
+    case art::PortraitSlot::Brows: return l.browStyle;
+    case art::PortraitSlot::Count: break;
     }
     return l.species;
 }
@@ -257,7 +266,7 @@ AvatarEditor::AvatarEditor(QWidget *parent) : QWidget(parent)
     right->addStretch(1);
     root->addLayout(right, 5);
 
-    for (int si = 0; si < 8; ++si) {
+    for (int si = 0; si < kSlots; ++si) {
         if (!m_groups[si]) continue;
         connect(m_groups[si], &QButtonGroup::idClicked, this, [this, si](int id) {
             if (m_syncing) return;
@@ -303,7 +312,7 @@ void AvatarEditor::sync()
     m_eyes->setValue(m_look.eyeColor);
     m_hairColor->setValue(m_look.hairColor);
     m_outfitColor->setValue(m_look.outfitColor);
-    for (int si = 0; si < 8; ++si) {
+    for (int si = 0; si < kSlots; ++si) {
         if (!m_groups[si]) continue;
         if (auto *b = m_groups[si]->button(field(m_look, art::PortraitSlot(si)))) b->setChecked(true);
         if (m_rows[si].title) {
@@ -320,7 +329,7 @@ void AvatarEditor::refreshThumbnails()
 {
     const qreal dpr = devicePixelRatioF();
     int nextUnlock = 1 << 30;
-    for (int si = 0; si < 8; ++si) {
+    for (int si = 0; si < kSlots; ++si) {
         const art::PortraitSlot slot = art::PortraitSlot(si);
         for (int i = 0; i < m_tiles[si].size(); ++i) {
             art::PortraitSpec ps;
@@ -329,6 +338,8 @@ void AvatarEditor::refreshThumbnails()
             ps.leagueIndex = m_league;
             ps.frame = false;
             ps.background = slot == art::PortraitSlot::Background;
+            // face shapes are subtle at 58 px: show those as a close-up of the face
+            if (slot >= art::PortraitSlot::EyeShape) ps.zoom = slot == art::PortraitSlot::Jaw || slot == art::PortraitSlot::Cheeks ? 1.35 : 1.9;
             const int unlock = art::slotUnlockLeague(slot, i);
             const bool locked = unlock > m_league;
             if (locked) nextUnlock = qMin(nextUnlock, unlock);

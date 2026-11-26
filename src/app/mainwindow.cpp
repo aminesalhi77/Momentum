@@ -1,6 +1,7 @@
 // src/app/mainwindow.cpp
 #include "mainwindow.h"
 #include "platform.h"
+#include "onboarding.h"
 #include "crashguard.h"
 #include <QToolButton>
 #include "trainingwidgets.h"
@@ -272,6 +273,20 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
         go(Live);
     });
     connect(m_live, &LivePage::finished, this, &MainWindow::onSessionFinished);
+    // first run: four questions, then a plan (OnboardingDialog), once per profile
+    connect(m_ctx, &AppContext::snapshotChanged, this, [this] {
+        if (m_onboardChecked || !m_ctx->snapshot().valid) return;
+        m_onboardChecked = true;
+        if (OnboardingDialog::done(m_ctx)) return;
+        QTimer::singleShot(350, this, [this] {
+            OnboardingDialog dlg(m_ctx, this);
+            if (m_compact) dlg.setWindowState(Qt::WindowMaximized);
+            if (dlg.exec() == QDialog::Accepted) {
+                m_dashboard->refresh();
+                m_toast->showMessage(tr("Your plan is ready. Tap Quick start for day 1."));
+            }
+        });
+    });
     connect(m_summary, &SummaryPage::done, this, [this] { go(Dashboard); });
     connect(m_summary, &SummaryPage::exportRankCard, m_profile, &ProfilePage::exportRankCard);
     connect(m_profile, &ProfilePage::signOutRequested, this, [this] {
@@ -511,6 +526,7 @@ void MainWindow::go(Page p)
 
 void MainWindow::onSignedIn(const mom::Profile &p)
 {
+    m_onboardChecked = false;
     m_ctx->signIn(p);
     go(Dashboard);
     platform::requestNotificationPermission();
