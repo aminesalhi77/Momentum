@@ -243,11 +243,11 @@
     </message>
     <message>
         <source>h1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>muted</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Build a bodyweight workout (Ctrl+H)</source>
@@ -259,19 +259,19 @@
     </message>
     <message>
         <source>primary</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>hero</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>12,12,12</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>eyebrow</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Wood I</source>
@@ -279,7 +279,7 @@
     </message>
     <message>
         <source>display</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Progress to the next league</source>
@@ -287,11 +287,11 @@
     </message>
     <message>
         <source>statstrip</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>danger</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open the avatar editor</source>
@@ -299,15 +299,15 @@
     </message>
     <message>
         <source>ghost</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>true</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>8,8,12</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>TRAINING PROGRAM</source>
@@ -315,11 +315,11 @@
     </message>
     <message>
         <source>4,4,12</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>faint</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Continue the workout that was in progress</source>
@@ -582,6 +582,25 @@
     </message>
 </context>
 <context>
+    <name>Exporter</name>
+    <message>
+        <source>MINUTES</source>
+        <translation>MINUTE</translation>
+    </message>
+    <message>
+        <source>SETS</source>
+        <translation>SERII</translation>
+    </message>
+    <message>
+        <source>KG MOVED</source>
+        <translation>KG RIDICATE</translation>
+    </message>
+    <message>
+        <source>%1-day streak</source>
+        <translation>Serie de %1 zile</translation>
+    </message>
+</context>
+<context>
     <name>LeaderboardPage</name>
     <message>
         <source>Leaderboard &amp; Friends</source>
@@ -609,14 +628,14 @@
     </message>
     <message>
         <source>h1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>faint</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Import a friend's .momentum-card.json</source>
+        <source>Import a friend&apos;s .momentum-card.json</source>
         <translation>Importă fișierul .momentum-card.json al unui prieten</translation>
     </message>
     <message>
@@ -629,11 +648,11 @@
     </message>
     <message>
         <source>primary</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>true</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Select someone to compare</source>
@@ -641,15 +660,15 @@
     </message>
     <message>
         <source>eyebrow</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>VS</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>h2</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Select a friend to compare ranks.</source>
@@ -657,7 +676,7 @@
     </message>
     <message>
         <source>danger</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -751,7 +770,7 @@
     </message>
     <message>
         <source>h2</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>55 leagues from Wood I to Black Crystal VII. Train at the gym or at home, climb, and share your rank card.</source>
@@ -759,15 +778,15 @@
     </message>
     <message>
         <source>muted</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>true</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>h1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>PROFILES ON THIS DEVICE</source>
@@ -775,7 +794,7 @@
     </message>
     <message>
         <source>eyebrow</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Pick a profile to fill in the username</source>
@@ -787,11 +806,11 @@
     </message>
     <message>
         <source>••••••••</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>danger</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Sign in (Enter)</source>
@@ -799,7 +818,7 @@
     </message>
     <message>
         <source>primary</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Start the onboarding wizard</source>
@@ -811,11 +830,11 @@
     </message>
     <message>
         <source>ghost</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>faint</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -938,18 +957,385 @@
     </message>
 </context>
 <context>
+    <name>Portrait</name>
+    <message>
+        <source>Human</source>
+        <translation>Om</translation>
+    </message>
+    <message>
+        <source>Wolf</source>
+        <translation>Lup</translation>
+    </message>
+    <message>
+        <source>Bear</source>
+        <translation>Urs</translation>
+    </message>
+    <message>
+        <source>Fox</source>
+        <translation>Vulpe</translation>
+    </message>
+    <message>
+        <source>Panda</source>
+        <translation>Panda</translation>
+    </message>
+    <message>
+        <source>Lion</source>
+        <translation>Leu</translation>
+    </message>
+    <message>
+        <source>Gorilla</source>
+        <translation>Gorilă</translation>
+    </message>
+    <message>
+        <source>Bull</source>
+        <translation>Taur</translation>
+    </message>
+    <message>
+        <source>Eagle</source>
+        <translation>Vultur</translation>
+    </message>
+    <message>
+        <source>Orc</source>
+        <translation>Orc</translation>
+    </message>
+    <message>
+        <source>Skeleton</source>
+        <translation type="unfinished">Schelet</translation>
+    </message>
+    <message>
+        <source>Cyborg</source>
+        <translation>Cyborg</translation>
+    </message>
+    <message>
+        <source>Yeti</source>
+        <translation>Yeti</translation>
+    </message>
+    <message>
+        <source>Dragon</source>
+        <translation>Dragon</translation>
+    </message>
+    <message>
+        <source>Demon</source>
+        <translation>Demon</translation>
+    </message>
+    <message>
+        <source>Alien</source>
+        <translation>Extraterestru</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished">Fără</translation>
+    </message>
+    <message>
+        <source>Headband</source>
+        <translation>Bentiță</translation>
+    </message>
+    <message>
+        <source>Momentum cap</source>
+        <translation>Șapcă Momentum</translation>
+    </message>
+    <message>
+        <source>Beanie</source>
+        <translation>Căciulă</translation>
+    </message>
+    <message>
+        <source>Backwards cap</source>
+        <translation>Șapcă întoarsă</translation>
+    </message>
+    <message>
+        <source>Bandana</source>
+        <translation>Bandană</translation>
+    </message>
+    <message>
+        <source>Viking helmet</source>
+        <translation>Coif viking</translation>
+    </message>
+    <message>
+        <source>Laurel wreath</source>
+        <translation>Cunună de lauri</translation>
+    </message>
+    <message>
+        <source>Spartan helmet</source>
+        <translation>Coif spartan</translation>
+    </message>
+    <message>
+        <source>Crown</source>
+        <translation>Coroană</translation>
+    </message>
+    <message>
+        <source>Flame crown</source>
+        <translation>Coroană de flăcări</translation>
+    </message>
+    <message>
+        <source>Season crown</source>
+        <translation>Coroana sezonului</translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished">Rotunzi</translation>
+    </message>
+    <message>
+        <source>Rectangular</source>
+        <translation type="unfinished">Dreptunghiulari</translation>
+    </message>
+    <message>
+        <source>Sport shades</source>
+        <translation type="unfinished">Ochelari sport</translation>
+    </message>
+    <message>
+        <source>Aviators</source>
+        <translation type="unfinished">Aviator</translation>
+    </message>
+    <message>
+        <source>Eye patch</source>
+        <translation>Bandă pe ochi</translation>
+    </message>
+    <message>
+        <source>Visor</source>
+        <translation>Vizieră</translation>
+    </message>
+    <message>
+        <source>Cyber visor</source>
+        <translation>Vizieră cibernetică</translation>
+    </message>
+    <message>
+        <source>War stripes</source>
+        <translation>Dungi de război</translation>
+    </message>
+    <message>
+        <source>Battle scar</source>
+        <translation>Cicatrice de luptă</translation>
+    </message>
+    <message>
+        <source>Lightning bolt</source>
+        <translation>Fulger</translation>
+    </message>
+    <message>
+        <source>Tribal</source>
+        <translation>Tribal</translation>
+    </message>
+    <message>
+        <source>Glowing runes</source>
+        <translation>Rune strălucitoare</translation>
+    </message>
+    <message>
+        <source>Gym towel</source>
+        <translation>Prosop de sală</translation>
+    </message>
+    <message>
+        <source>Dog tags</source>
+        <translation>Plăcuțe militare</translation>
+    </message>
+    <message>
+        <source>Scarf</source>
+        <translation>Fular</translation>
+    </message>
+    <message>
+        <source>Gold chain</source>
+        <translation>Lanț de aur</translation>
+    </message>
+    <message>
+        <source>Champion medal</source>
+        <translation>Medalie de campion</translation>
+    </message>
+    <message>
+        <source>Spiked collar</source>
+        <translation>Zgardă cu țepi</translation>
+    </message>
+    <message>
+        <source>League colours</source>
+        <translation>Culorile ligii</translation>
+    </message>
+    <message>
+        <source>Gym</source>
+        <translation type="unfinished">Sală</translation>
+    </message>
+    <message>
+        <source>Sunset</source>
+        <translation>Apus</translation>
+    </message>
+    <message>
+        <source>Neon grid</source>
+        <translation>Grilă neon</translation>
+    </message>
+    <message>
+        <source>Inferno</source>
+        <translation>Infern</translation>
+    </message>
+    <message>
+        <source>Galaxy</source>
+        <translation>Galaxie</translation>
+    </message>
+    <message>
+        <source>Ocean</source>
+        <translation>Ocean</translation>
+    </message>
+    <message>
+        <source>Forest</source>
+        <translation>Pădure</translation>
+    </message>
+    <message>
+        <source>City night</source>
+        <translation>Oraș noaptea</translation>
+    </message>
+    <message>
+        <source>Snow peaks</source>
+        <translation>Piscuri înzăpezite</translation>
+    </message>
+    <message>
+        <source>Stadium lights</source>
+        <translation>Lumini de stadion</translation>
+    </message>
+    <message>
+        <source>Comic burst</source>
+        <translation>Explozie de benzi desenate</translation>
+    </message>
+    <message>
+        <source>Champion&apos;s hall</source>
+        <translation>Sala campionilor</translation>
+    </message>
+    <message>
+        <source>Almond</source>
+        <translation>Migdală</translation>
+    </message>
+    <message>
+        <source>Narrow</source>
+        <translation>Îngust</translation>
+    </message>
+    <message>
+        <source>Hooded</source>
+        <translation>Pleoapă căzută</translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation>Lat</translation>
+    </message>
+    <message>
+        <source>Straight</source>
+        <translation>Drept</translation>
+    </message>
+    <message>
+        <source>Button</source>
+        <translation>Cârn</translation>
+    </message>
+    <message>
+        <source>Broad</source>
+        <translation>Lat</translation>
+    </message>
+    <message>
+        <source>Hooked</source>
+        <translation>Acvilin</translation>
+    </message>
+    <message>
+        <source>Small</source>
+        <translation>Mic</translation>
+    </message>
+    <message>
+        <source>Soft</source>
+        <translation>Moale</translation>
+    </message>
+    <message>
+        <source>High cheekbones</source>
+        <translation>Pomeți înalți</translation>
+    </message>
+    <message>
+        <source>Hollow</source>
+        <translation>Supți</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation>Pătrat</translation>
+    </message>
+    <message>
+        <source>Oval</source>
+        <translation>Oval</translation>
+    </message>
+    <message>
+        <source>Pointed</source>
+        <translation>Ascuțit</translation>
+    </message>
+    <message>
+        <source>Arched</source>
+        <translation>Arcuite</translation>
+    </message>
+    <message>
+        <source>Thick</source>
+        <translation>Groase</translation>
+    </message>
+    <message>
+        <source>Thin</source>
+        <translation>Subțiri</translation>
+    </message>
+    <message>
+        <source>Angled</source>
+        <translation>Unghiulare</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>Personaj</translation>
+    </message>
+    <message>
+        <source>Headwear</source>
+        <translation>Pe cap</translation>
+    </message>
+    <message>
+        <source>Eyewear</source>
+        <translation>Ochelari</translation>
+    </message>
+    <message>
+        <source>Face paint</source>
+        <translation>Pictură pe față</translation>
+    </message>
+    <message>
+        <source>Neckwear</source>
+        <translation>La gât</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Fundal</translation>
+    </message>
+    <message>
+        <source>Hair</source>
+        <translation type="unfinished">Păr</translation>
+    </message>
+    <message>
+        <source>Beard</source>
+        <translation type="unfinished">Barbă</translation>
+    </message>
+    <message>
+        <source>Eye shape</source>
+        <translation>Forma ochilor</translation>
+    </message>
+    <message>
+        <source>Nose</source>
+        <translation>Nas</translation>
+    </message>
+    <message>
+        <source>Cheeks</source>
+        <translation>Obraji</translation>
+    </message>
+    <message>
+        <source>Jawline</source>
+        <translation>Maxilar</translation>
+    </message>
+    <message>
+        <source>Eyebrows</source>
+        <translation>Sprâncene</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <source>%1  —  %2 × %3 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1  —  %2 × %3 @ %4 kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1  —  %2 × %3</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 Trophy</source>
@@ -961,7 +1347,26 @@
     </message>
     <message>
         <source>  +%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Seasons</name>
+    <message>
+        <source>Rookie</source>
+        <translation>Începător</translation>
+    </message>
+    <message>
+        <source>Contender</source>
+        <translation>Concurent</translation>
+    </message>
+    <message>
+        <source>Challenger</source>
+        <translation>Challenger</translation>
+    </message>
+    <message>
+        <source>Champion</source>
+        <translation>Campion</translation>
     </message>
 </context>
 <context>
@@ -1032,15 +1437,15 @@
     </message>
     <message>
         <source>h1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>true</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>eyebrow</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Dark, light or high-contrast</source>
@@ -1052,7 +1457,7 @@
     </message>
     <message>
         <source>100%</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reduce motion (no idle animations or transitions)</source>
@@ -1064,7 +1469,7 @@
     </message>
     <message>
         <source> s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Previews</source>
@@ -1079,16 +1484,16 @@
         <translation>Semnale sonore (pauză, promovare, trofee)</translation>
     </message>
     <message>
-        <source>Remind me if I haven't trained by</source>
+        <source>Remind me if I haven&apos;t trained by</source>
         <translation>Amintește-mi dacă nu m-am antrenat până la</translation>
     </message>
     <message>
         <source>HH:mm</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source> min</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Off</source>
@@ -1099,7 +1504,7 @@
         <translation>Arată cardul de rang după atâtea minute de inactivitate</translation>
     </message>
     <message>
-        <source>Point this at a shared/LAN/cloud folder to see friends' rank cards</source>
+        <source>Point this at a shared/LAN/cloud folder to see friends&apos; rank cards</source>
         <translation>Alege un folder comun (rețea/cloud) pentru a vedea cardurile prietenilor</translation>
     </message>
     <message>
@@ -1128,7 +1533,7 @@
     </message>
     <message>
         <source>muted</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open</source>
@@ -1194,15 +1599,15 @@
     </message>
     <message>
         <source>h1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>muted</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>chip</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Show every trophy</source>
@@ -1240,7 +1645,7 @@
     </message>
     <message>
         <source>s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1491,111 +1896,63 @@
         <translation>Miez de noapte</translation>
     </message>
     <message>
-        <source>Hair style</source>
-        <translation>Coafură</translation>
-    </message>
-    <message>
-        <source>Facial hair</source>
-        <translation>Barbă</translation>
-    </message>
-    <message>
-        <source>Glasses</source>
-        <translation>Ochelari</translation>
-    </message>
-    <message>
-        <source>Outfit — new outfits unlock as you rank up</source>
-        <translation>Ținută — ținute noi se deblochează când urci în rang</translation>
-    </message>
-    <message>
-        <source>Pose — new poses unlock as you rank up</source>
-        <translation>Poză — poze noi se deblochează când urci în rang</translation>
-    </message>
-    <message>
-        <source>Height (cm)</source>
-        <translation>Înălțime (cm)</translation>
-    </message>
-    <message>
-        <source>Weight (kg)</source>
-        <translation>Greutate (kg)</translation>
-    </message>
-    <message>
-        <source>BODY</source>
-        <translation>CORP</translation>
-    </message>
-    <message>
-        <source>Skin</source>
-        <translation>Piele</translation>
-    </message>
-    <message>
-        <source>Height</source>
-        <translation>Înălțime</translation>
-    </message>
-    <message>
-        <source>Weight</source>
-        <translation>Greutate</translation>
-    </message>
-    <message>
-        <source>FACE &amp; HAIR</source>
-        <translation>FAȚĂ ȘI PĂR</translation>
-    </message>
-    <message>
         <source>Eyes</source>
         <translation>Ochi</translation>
     </message>
     <message>
-        <source>Hair</source>
-        <translation>Păr</translation>
+        <source>CHARACTER</source>
+        <translation>PERSONAJ</translation>
     </message>
     <message>
-        <source>Hair colour</source>
-        <translation>Culoarea părului</translation>
+        <source>COLOURS</source>
+        <translation>CULORI</translation>
     </message>
     <message>
-        <source>Beard</source>
-        <translation>Barbă</translation>
+        <source>Skin / fur</source>
+        <translation>Piele / blană</translation>
     </message>
     <message>
-        <source>STYLE</source>
-        <translation>STIL</translation>
+        <source>Hair / mane</source>
+        <translation>Păr / coamă</translation>
     </message>
     <message>
-        <source>Outfit</source>
-        <translation>Ținută</translation>
+        <source>Shirt</source>
+        <translation>Tricou</translation>
     </message>
     <message>
-        <source>Fabric</source>
-        <translation>Material</translation>
+        <source>%1 — season reward: reach %2 in a season</source>
+        <translation>%1 — recompensă de sezon: atinge %2 într-un sezon</translation>
     </message>
     <message>
-        <source>Pose</source>
-        <translation>Poză</translation>
+        <source>Challenger</source>
+        <translation>Challenger</translation>
     </message>
     <message>
-        <source>Unlocks at %1</source>
-        <translation>Se deblochează la %1</translation>
+        <source>Champion</source>
+        <translation>Campion</translation>
     </message>
     <message>
-        <source>%1 cm</source>
-        <translation type="unfinished" />
+        <source>%1 — unlocks at %2</source>
+        <translation>%1 — se deblochează la %2</translation>
     </message>
     <message>
-        <source>%1 kg</source>
-        <translation type="unfinished" />
+        <source>Next unlock at %1: new characters and gear arrive as you climb.</source>
+        <translation>Următoarea deblocare la %1: personaje și obiecte noi apar pe măsură ce urci.</translation>
     </message>
     <message>
-        <source>Build: BMI %1 · muscle definition comes from your league</source>
-        <translation>Constituție: IMC %1 · definirea musculară vine din ligă</translation>
+        <source>Everything unlocked. Legendary.</source>
+        <translation>Totul deblocat. Legendar.</translation>
     </message>
 </context>
 <context>
     <name>mom::AvatarWidget</name>
     <message>
-        <source>Your avatar — it grows with your rank. Click to flex.</source>
-        <translation>Avatarul tău — crește odată cu rangul. Atinge-l să se încordeze.</translation>
-    </message>
-    <message>
         <source>Avatar</source>
         <translation>Avatar</translation>
+    </message>
+    <message>
+        <source>Your portrait — new characters and items unlock as you rank up.</source>
+        <translation>Portretul tău — personaje și obiecte noi se deblochează când urci în clasament.</translation>
     </message>
 </context>
 <context>
@@ -1682,7 +2039,7 @@
     </message>
     <message>
         <source> kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Sets</source>
@@ -1734,15 +2091,15 @@
     </message>
     <message>
         <source> s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 × %2 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 × %2 @ %3 kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>&lt;b&gt;Next:&lt;/b&gt; %1&lt;br&gt;%2</source>
@@ -1750,15 +2107,74 @@
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>×%1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add exercises to get a warm-up tailored to the muscles you'll train.</source>
+        <source>Add exercises to get a warm-up tailored to the muscles you&apos;ll train.</source>
         <translation>Adaugă exerciții pentru o încălzire adaptată mușchilor pe care îi antrenezi.</translation>
+    </message>
+</context>
+<context>
+    <name>mom::CloudService</name>
+    <message>
+        <source>Signed in as %1</source>
+        <translation>Conectat ca %1</translation>
+    </message>
+    <message>
+        <source>Sign in to your cloud account first.</source>
+        <translation>Conectează-te mai întâi la contul cloud.</translation>
+    </message>
+    <message>
+        <source>Your cloud session ended: please sign in again (%1).</source>
+        <translation>Sesiunea cloud a expirat: conectează-te din nou (%1).</translation>
+    </message>
+    <message>
+        <source>Cloud accounts aren&apos;t set up in this build yet.</source>
+        <translation>Conturile cloud nu sunt încă activate în această versiune.</translation>
+    </message>
+    <message>
+        <source>Finish signing in in your browser.</source>
+        <translation>Termină conectarea în browser.</translation>
+    </message>
+    <message>
+        <source>Sign-in failed: %1</source>
+        <translation>Conectarea a eșuat: %1</translation>
+    </message>
+    <message>
+        <source>Account created. Confirm the e-mail we sent you, then sign in.</source>
+        <translation>Cont creat. Confirmă e-mailul primit, apoi conectează-te.</translation>
+    </message>
+    <message>
+        <source>Backed up to your cloud account.</source>
+        <translation>Salvat în contul cloud.</translation>
+    </message>
+    <message>
+        <source>Backup failed: %1</source>
+        <translation>Backupul a eșuat: %1</translation>
+    </message>
+    <message>
+        <source>Restore failed: %1</source>
+        <translation>Restaurarea a eșuat: %1</translation>
+    </message>
+    <message>
+        <source>No cloud backup yet.</source>
+        <translation>Încă nu ai un backup în cloud.</translation>
+    </message>
+    <message>
+        <source>A friend code has 8 letters and digits.</source>
+        <translation>Un cod de prieten are 8 litere și cifre.</translation>
+    </message>
+    <message>
+        <source>No one has that friend code yet.</source>
+        <translation>Nimeni nu are încă acest cod.</translation>
+    </message>
+    <message>
+        <source>That&apos;s your own code.</source>
+        <translation>Acesta e codul tău.</translation>
     </message>
 </context>
 <context>
@@ -1820,7 +2236,7 @@
         <translation>Pornește rutina de recuperare</translation>
     </message>
     <message>
-        <source>Follow a plan: Momentum lines up each day's workout — Starter Full Body, Strength 5×5, Push / Pull / Legs or Home Bodyweight.</source>
+        <source>Follow a plan: Momentum lines up each day&apos;s workout — Starter Full Body, Strength 5×5, Push / Pull / Legs or Home Bodyweight.</source>
         <translation>Urmează un plan: Momentum îți pregătește antrenamentul zilei — Full Body pentru începători, Forță 5×5, Împins / Tras / Picioare sau Acasă fără echipament.</translation>
     </message>
     <message>
@@ -1833,14 +2249,14 @@
     </message>
     <message>
         <source>%1 %2×%3 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 %2×%3</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start today's workout ▶</source>
+        <source>Start today&apos;s workout ▶</source>
         <translation>Începe antrenamentul de azi ▶</translation>
     </message>
     <message>
@@ -1853,11 +2269,19 @@
     </message>
     <message numerus="yes">
         <source>%n set(s) logged so far</source>
-        <translation><numerusform>%n serie înregistrată până acum</numerusform><numerusform>%n serii înregistrate până acum</numerusform><numerusform>%n de serii înregistrate până acum</numerusform></translation>
+        <translation>
+            <numerusform>%n serie înregistrată până acum</numerusform>
+            <numerusform>%n serii înregistrate până acum</numerusform>
+            <numerusform>%n de serii înregistrate până acum</numerusform>
+        </translation>
     </message>
     <message numerus="yes">
         <source>Today: %1 · %n exercise(s)</source>
-        <translation><numerusform>Azi: %1 · %n exercițiu</numerusform><numerusform>Azi: %1 · %n exerciții</numerusform><numerusform>Azi: %1 · %n de exerciții</numerusform></translation>
+        <translation>
+            <numerusform>Azi: %1 · %n exercițiu</numerusform>
+            <numerusform>Azi: %1 · %n exerciții</numerusform>
+            <numerusform>Azi: %1 · %n de exerciții</numerusform>
+        </translation>
     </message>
     <message>
         <source>Repeat your last workout</source>
@@ -1873,11 +2297,11 @@
     </message>
     <message>
         <source>%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 to %2</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>MAX</source>
@@ -1905,19 +2329,67 @@
     </message>
     <message>
         <source>%1 / %2</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>✓ +%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>+%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>No workouts yet. Start one and watch your avatar grow.</source>
         <translation>Niciun antrenament încă. Începe unul și vezi cum crește avatarul.</translation>
+    </message>
+    <message>
+        <source>Calendar</source>
+        <translation>Calendar</translation>
+    </message>
+    <message>
+        <source>Open the streak calendar</source>
+        <translation>Deschide calendarul seriei</translation>
+    </message>
+    <message>
+        <source>Streak calendar</source>
+        <translation>Calendarul seriei</translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%1-day streak&lt;/b&gt; · best %2 · %n freeze token(s) left</source>
+        <translation>
+            <numerusform>&lt;b&gt;Serie de %1 zile&lt;/b&gt; · record %2 · %n jeton de înghețare rămas</numerusform>
+            <numerusform>&lt;b&gt;Serie de %1 zile&lt;/b&gt; · record %2 · %n jetoane de înghețare rămase</numerusform>
+            <numerusform>&lt;b&gt;Serie de %1 zile&lt;/b&gt; · record %2 · %n de jetoane de înghețare rămase</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>A freeze token covers a missed day automatically. You earn one every 7 days in a row (max 3).</source>
+        <translation>Un jeton de înghețare acoperă automat o zi ratată. Primești unul la fiecare 7 zile la rând (maximum 3).</translation>
+    </message>
+    <message>
+        <source>SEASON %1 · LAST DAY</source>
+        <translation>SEZONUL %1 · ULTIMA ZI</translation>
+    </message>
+    <message>
+        <source>SEASON %1 · %2 DAYS LEFT</source>
+        <translation>SEZONUL %1 · %2 ZILE RĂMASE</translation>
+    </message>
+    <message>
+        <source>%1 · %2 season XP</source>
+        <translation>%1 · %2 XP de sezon</translation>
+    </message>
+    <message>
+        <source>%1 XP to %2. Reach Challenger this season for the Season crown.</source>
+        <translation>%1 XP până la %2. Atinge Challenger în acest sezon pentru Coroana sezonului.</translation>
+    </message>
+    <message>
+        <source>%1 XP to Champion for the Champion&apos;s hall background.</source>
+        <translation>%1 XP până la Campion pentru fundalul Sala campionilor.</translation>
+    </message>
+    <message>
+        <source>Champion! Both season rewards are yours. Your league never resets.</source>
+        <translation>Campion! Ambele recompense de sezon sunt ale tale. Liga ta nu se resetează niciodată.</translation>
     </message>
 </context>
 <context>
@@ -1955,11 +2427,11 @@
     </message>
     <message>
         <source>%1 × %2 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 × %2</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>≈ XP (default sets)</source>
@@ -2002,7 +2474,7 @@
     </message>
     <message>
         <source>%1 — %2 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2032,14 +2504,14 @@
     </message>
     <message>
         <source>%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>mom::LeaderboardPage</name>
     <message>
         <source>#</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>League</source>
@@ -2082,12 +2554,8 @@
         <translation>Trimite cardul meu de rang</translation>
     </message>
     <message>
-        <source>Add a friend's card</source>
+        <source>Add a friend&apos;s card</source>
         <translation>Adaugă cardul unui prieten</translation>
-    </message>
-    <message>
-        <source>Send your rank card to friends and add theirs to compete. Online friends arrive with cloud accounts.</source>
-        <translation>Trimite cardul de rang prietenilor și adaugă-le pe ale lor ca să concurați. Prietenii online vin odată cu conturile în cloud.</translation>
     </message>
     <message>
         <source>Sync folder: %1 — share it over LAN or a cloud drive to compete with friends.</source>
@@ -2130,7 +2598,7 @@
         <translation>%1 ligi</translation>
     </message>
     <message>
-        <source>&lt;b&gt;%1&lt;/b&gt; is &lt;b&gt;%2 XP&lt;/b&gt; ahead (%3). At your current pace that's about &lt;b&gt;%4 workouts&lt;/b&gt; to catch up.</source>
+        <source>&lt;b&gt;%1&lt;/b&gt; is &lt;b&gt;%2 XP&lt;/b&gt; ahead (%3). At your current pace that&apos;s about &lt;b&gt;%4 workouts&lt;/b&gt; to catch up.</source>
         <translation>&lt;b&gt;%1&lt;/b&gt; este cu &lt;b&gt;%2 XP&lt;/b&gt; înainte (%3). În ritmul tău, mai ai cam &lt;b&gt;%4 antrenamente&lt;/b&gt; până îl prinzi.</translation>
     </message>
     <message>
@@ -2168,6 +2636,18 @@
     <message>
         <source>Could not add friend.</source>
         <translation>Nu am putut adăuga prietenul.</translation>
+    </message>
+    <message>
+        <source>Refresh friends</source>
+        <translation>Reîmprospătează prietenii</translation>
+    </message>
+    <message>
+        <source>Online friends · your friend code is %1. Add friends in Profile → Account.</source>
+        <translation>Prieteni online · codul tău de prieten este %1. Adaugă prieteni în Profil → Cont.</translation>
+    </message>
+    <message>
+        <source>Send your rank card to friends and add theirs, or sign in under Profile → Account to compete online.</source>
+        <translation>Trimite cardul tău de rang prietenilor și adaugă-le pe ale lor, sau conectează-te în Profil → Cont pentru a concura online.</translation>
     </message>
 </context>
 <context>
@@ -2292,7 +2772,7 @@
     </message>
     <message>
         <source> kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Weight</source>
@@ -2320,7 +2800,7 @@
     </message>
     <message>
         <source>+15 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Add 15 seconds</source>
@@ -2404,7 +2884,7 @@
     </message>
     <message>
         <source> @ %1 kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>SECONDS</source>
@@ -2424,7 +2904,7 @@
     </message>
     <message>
         <source> s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source> reps</source>
@@ -2458,6 +2938,22 @@
         <source>Could not save workout</source>
         <translation>Antrenamentul nu a putut fi salvat</translation>
     </message>
+    <message>
+        <source>UP NEXT</source>
+        <translation>URMEAZĂ</translation>
+    </message>
+    <message>
+        <source>%1 · set %2 of %3 · %4 %5%6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>reps</source>
+        <translation type="unfinished">repetări</translation>
+    </message>
 </context>
 <context>
     <name>mom::LoginPage</name>
@@ -2467,7 +2963,7 @@
     </message>
     <message>
         <source>@%1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Create your profile</source>
@@ -2526,7 +3022,7 @@
     <name>mom::LogoWidget</name>
     <message>
         <source>Momentum</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Momentum logo</source>
@@ -2649,7 +3145,7 @@
     </message>
     <message>
         <source>Momentum — %1, %2 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Momentum closed unexpectedly</source>
@@ -2707,6 +3203,193 @@
         <source>Still running in the tray to remind you to train.</source>
         <translation>Rulează în continuare în bara de sistem ca să-ți amintească de antrenament.</translation>
     </message>
+    <message>
+        <source>Quick workout</source>
+        <translation>Antrenament rapid</translation>
+    </message>
+    <message>
+        <source>Trained today ✓</source>
+        <translation>Antrenat azi ✓</translation>
+    </message>
+    <message>
+        <source>Tap to start · keep the streak</source>
+        <translation>Atinge pentru a începe · păstrează seria</translation>
+    </message>
+    <message>
+        <source>Season Champion! The Champion&apos;s hall background is yours.</source>
+        <translation>Campion de sezon! Fundalul Sala campionilor este al tău.</translation>
+    </message>
+    <message>
+        <source>Season Challenger! The Season crown is now in your portrait items.</source>
+        <translation>Challenger de sezon! Coroana sezonului e acum printre obiectele portretului.</translation>
+    </message>
+    <message>
+        <source>Your plan is ready. Tap Quick start for day 1.</source>
+        <translation>Planul tău e gata. Apasă Start rapid pentru ziua 1.</translation>
+    </message>
+    <message>
+        <source>Share story</source>
+        <translation>Distribuie povestea</translation>
+    </message>
+    <message>
+        <source>PNG image (*.png)</source>
+        <translation type="unfinished">Imagine PNG (*.png)</translation>
+    </message>
+    <message>
+        <source>Could not save the story card.</source>
+        <translation>Cardul de poveste nu a putut fi salvat.</translation>
+    </message>
+    <message>
+        <source>My Momentum workout</source>
+        <translation>Antrenamentul meu Momentum</translation>
+    </message>
+</context>
+<context>
+    <name>mom::OnboardingDialog</name>
+    <message>
+        <source>Welcome to Momentum</source>
+        <translation type="unfinished">Bine ai venit în Momentum</translation>
+    </message>
+    <message>
+        <source>What should we call you?</source>
+        <translation>Cum să-ți spunem?</translation>
+    </message>
+    <message>
+        <source>Shown on your rank card and the leaderboard. You can change it any time in Profile.</source>
+        <translation>Apare pe cardul de rang și în clasament. Îl poți schimba oricând în Profil.</translation>
+    </message>
+    <message>
+        <source>Your name</source>
+        <translation>Numele tău</translation>
+    </message>
+    <message>
+        <source>What&apos;s your main goal?</source>
+        <translation>Care e obiectivul tău principal?</translation>
+    </message>
+    <message>
+        <source>Get stronger</source>
+        <translation type="unfinished">Mai puternic</translation>
+    </message>
+    <message>
+        <source>Lift heavier on the big lifts</source>
+        <translation>Ridică mai greu la exercițiile mari</translation>
+    </message>
+    <message>
+        <source>Build muscle</source>
+        <translation type="unfinished">Masă musculară</translation>
+    </message>
+    <message>
+        <source>More size, more definition</source>
+        <translation>Mai mult volum, mai multă definiție</translation>
+    </message>
+    <message>
+        <source>Lose fat</source>
+        <translation type="unfinished">Slăbire</translation>
+    </message>
+    <message>
+        <source>Burn more, keep your muscle</source>
+        <translation>Arzi mai mult, îți păstrezi mușchii</translation>
+    </message>
+    <message>
+        <source>Endurance</source>
+        <translation type="unfinished">Rezistență</translation>
+    </message>
+    <message>
+        <source>Last longer, recover faster</source>
+        <translation>Rezistență mai mare, recuperare mai rapidă</translation>
+    </message>
+    <message>
+        <source>Stay fit</source>
+        <translation>Să rămân în formă</translation>
+    </message>
+    <message>
+        <source>Feel good, keep the habit</source>
+        <translation>Să mă simt bine și să păstrez obiceiul</translation>
+    </message>
+    <message>
+        <source>How experienced are you?</source>
+        <translation>Câtă experiență ai?</translation>
+    </message>
+    <message>
+        <source>New to training</source>
+        <translation>Nou în antrenament</translation>
+    </message>
+    <message>
+        <source>Learn the moves with lighter sessions</source>
+        <translation>Învață mișcările cu sesiuni mai ușoare</translation>
+    </message>
+    <message>
+        <source>Some experience</source>
+        <translation>Ceva experiență</translation>
+    </message>
+    <message>
+        <source>I&apos;ve trained on and off</source>
+        <translation>M-am antrenat cu pauze</translation>
+    </message>
+    <message>
+        <source>Experienced</source>
+        <translation>Avansat</translation>
+    </message>
+    <message>
+        <source>I train regularly and know the lifts</source>
+        <translation>Mă antrenez regulat și știu exercițiile</translation>
+    </message>
+    <message>
+        <source>Where do you train?</source>
+        <translation>Unde te antrenezi?</translation>
+    </message>
+    <message>
+        <source>Gym</source>
+        <translation type="unfinished">Sală</translation>
+    </message>
+    <message>
+        <source>Home, no equipment</source>
+        <translation>Acasă, fără echipament</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>Ambele</translation>
+    </message>
+    <message>
+        <source>How many days a week?</source>
+        <translation>Câte zile pe săptămână?</translation>
+    </message>
+    <message>
+        <source>Pick what you can keep up. A streak beats a perfect week.</source>
+        <translation>Alege cât poți susține. O serie bate o săptămână perfectă.</translation>
+    </message>
+    <message>
+        <source> days / week</source>
+        <translation type="unfinished"> zile / săptămână</translation>
+    </message>
+    <message>
+        <source>Days per week</source>
+        <translation>Zile pe săptămână</translation>
+    </message>
+    <message>
+        <source>Your plan: &lt;b&gt;%1&lt;/b&gt;&lt;br&gt;%2</source>
+        <translation>Planul tău: &lt;b&gt;%1&lt;/b&gt;&lt;br&gt;%2</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Sari peste</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished">Spate</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Înainte</translation>
+    </message>
+    <message>
+        <source>STEP %1 OF %2</source>
+        <translation>PASUL %1 DIN %2</translation>
+    </message>
+    <message>
+        <source>Start my plan</source>
+        <translation>Începe planul</translation>
+    </message>
 </context>
 <context>
     <name>mom::OnboardingWizard</name>
@@ -2719,7 +3402,7 @@
         <translation>Bine ai venit în Momentum</translation>
     </message>
     <message>
-        <source>Train, earn XP, climb 55 leagues. Let's set you up in under a minute.</source>
+        <source>Train, earn XP, climb 55 leagues. Let&apos;s set you up in under a minute.</source>
         <translation>Antrenează-te, câștigă XP, urcă 55 de ligi. Te configurăm în mai puțin de un minut.</translation>
     </message>
     <message>
@@ -2764,11 +3447,11 @@
     </message>
     <message>
         <source> cm</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source> kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source> days / week</source>
@@ -2811,11 +3494,11 @@
         <translation>Începi în Lemn I cu un jeton de înghețare a seriei. Misiunile zilnice și săptămânale dau XP bonus.</translation>
     </message>
     <message>
-        <source>Remind me from the system tray if I haven't trained by the evening</source>
+        <source>Remind me from the system tray if I haven&apos;t trained by the evening</source>
         <translation>Amintește-mi din bara de sistem dacă nu m-am antrenat până seara</translation>
     </message>
     <message>
-        <source>Passwords don't match.</source>
+        <source>Passwords don&apos;t match.</source>
         <translation>Parolele nu se potrivesc.</translation>
     </message>
 </context>
@@ -2827,14 +3510,14 @@
     </message>
     <message>
         <source> kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Olympic bar · 20 kg</source>
         <translation>Bară olimpică · 20 kg</translation>
     </message>
     <message>
-        <source>Women's bar · 15 kg</source>
+        <source>Women&apos;s bar · 15 kg</source>
         <translation>Bară pentru femei · 15 kg</translation>
     </message>
     <message>
@@ -2956,7 +3639,7 @@
         <translation>Repetă</translation>
     </message>
     <message>
-        <source>The passwords don't match.</source>
+        <source>The passwords don&apos;t match.</source>
         <translation>Parolele nu se potrivesc.</translation>
     </message>
     <message>
@@ -2982,14 +3665,6 @@
     <message>
         <source>Continue with Discord</source>
         <translation>Continuă cu Discord</translation>
-    </message>
-    <message>
-        <source>Create a Momentum account</source>
-        <translation>Creează un cont Momentum</translation>
-    </message>
-    <message>
-        <source>Cloud accounts arrive with online sync — coming in the next update.</source>
-        <translation>Conturile în cloud vin odată cu sincronizarea online — în următoarea actualizare.</translation>
     </message>
     <message>
         <source>This profile asks for its password when someone switches to it.</source>
@@ -3025,11 +3700,11 @@
     </message>
     <message>
         <source> cm</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source> kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Used to score bodyweight exercises</source>
@@ -3076,7 +3751,7 @@
         <translation>Setează o parolă nouă</translation>
     </message>
     <message>
-        <source>Passwords don't match.</source>
+        <source>Passwords don&apos;t match.</source>
         <translation>Parolele nu se potrivesc.</translation>
     </message>
     <message>
@@ -3137,11 +3812,11 @@
     </message>
     <message>
         <source>—</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source> %</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Mode</source>
@@ -3161,7 +3836,7 @@
     </message>
     <message>
         <source>XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Export rank card (PNG)</source>
@@ -3185,7 +3860,7 @@
     </message>
     <message>
         <source>CSV (*.csv)</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Momentum workouts</source>
@@ -3205,7 +3880,7 @@
     </message>
     <message>
         <source>JSON (*.json)</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Export profile (.fitprofile)</source>
@@ -3260,7 +3935,7 @@
         <translation>Șterge profilul</translation>
     </message>
     <message>
-        <source>Delete %1 and all their data? This can't be undone.</source>
+        <source>Delete %1 and all their data? This can&apos;t be undone.</source>
         <translation>Ștergi %1 și toate datele? Acțiunea nu poate fi anulată.</translation>
     </message>
     <message>
@@ -3285,15 +3960,15 @@
     </message>
     <message>
         <source>%1 kg</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 cm</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 %</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Weight (kg)</source>
@@ -3327,6 +4002,90 @@
         <source>%1 sessions · %2 session XP · %3 kg total volume</source>
         <translation>%1 sesiuni · %2 XP din sesiuni · %3 kg volum total</translation>
     </message>
+    <message>
+        <source>Photos</source>
+        <translation>Fotografii</translation>
+    </message>
+    <message>
+        <source>Momentum account (e-mail)</source>
+        <translation>Cont Momentum (e-mail)</translation>
+    </message>
+    <message>
+        <source>Back up now</source>
+        <translation>Fă backup acum</translation>
+    </message>
+    <message>
+        <source>Save this profile to your cloud account</source>
+        <translation>Salvează acest profil în contul cloud</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurează</translation>
+    </message>
+    <message>
+        <source>Bring back your latest cloud backup</source>
+        <translation>Adu înapoi cel mai recent backup din cloud</translation>
+    </message>
+    <message>
+        <source>Add a friend</source>
+        <translation>Adaugă un prieten</translation>
+    </message>
+    <message>
+        <source>Enter a friend&apos;s 8-character code</source>
+        <translation>Introdu codul de 8 caractere al unui prieten</translation>
+    </message>
+    <message>
+        <source>Sign out</source>
+        <translation>Deconectare</translation>
+    </message>
+    <message>
+        <source>Restore backup</source>
+        <translation>Restaurează backupul</translation>
+    </message>
+    <message>
+        <source>Restore the backup from %1? It&apos;s added as its own profile, so nothing here is overwritten.</source>
+        <translation>Restaurezi backupul din %1? Se adaugă ca profil separat, deci nimic de aici nu este suprascris.</translation>
+    </message>
+    <message>
+        <source>Backup restored. Open it from “Switch profile”.</source>
+        <translation>Backup restaurat. Deschide-l din „Schimbă profilul”.</translation>
+    </message>
+    <message>
+        <source>Friend code</source>
+        <translation>Cod de prieten</translation>
+    </message>
+    <message>
+        <source>%1 is now on your leaderboard</source>
+        <translation>%1 este acum în clasamentul tău</translation>
+    </message>
+    <message>
+        <source>Cloud accounts aren&apos;t set up in this build yet.</source>
+        <translation>Conturile cloud nu sunt încă activate în această versiune.</translation>
+    </message>
+    <message>
+        <source>Signed in as &lt;b&gt;%1&lt;/b&gt;&lt;br&gt;Your friend code: &lt;b&gt;%2&lt;/b&gt;</source>
+        <translation>Conectat ca &lt;b&gt;%1&lt;/b&gt;&lt;br&gt;Codul tău de prieten: &lt;b&gt;%2&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>Momentum account</source>
+        <translation>Cont Momentum</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>E-mail</translation>
+    </message>
+    <message>
+        <source>Sign in</source>
+        <translation>Conectare</translation>
+    </message>
+    <message>
+        <source>Create account</source>
+        <translation>Creează cont</translation>
+    </message>
+    <message>
+        <source>Enter an e-mail and a password of at least 6 characters.</source>
+        <translation>Introdu un e-mail și o parolă de cel puțin 6 caractere.</translation>
+    </message>
 </context>
 <context>
     <name>mom::ProgramPickerDialog</name>
@@ -3339,7 +4098,7 @@
         <translation>Alege un program de antrenament</translation>
     </message>
     <message>
-        <source>Momentum lines up each day's workout for you. You can still edit it before starting.</source>
+        <source>Momentum lines up each day&apos;s workout for you. You can still edit it before starting.</source>
         <translation>Momentum îți pregătește antrenamentul zilei. Îl poți modifica înainte să începi.</translation>
     </message>
     <message>
@@ -3452,6 +4211,101 @@
     <message>
         <source>Mobility + core</source>
         <translation>Mobilitate + abdomen</translation>
+    </message>
+</context>
+<context>
+    <name>mom::ProgressPhotos</name>
+    <message>
+        <source>Progress photos</source>
+        <translation>Fotografii de progres</translation>
+    </message>
+    <message>
+        <source>+ Add photo</source>
+        <translation>+ Adaugă fotografie</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>Compară</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished">Șterge</translation>
+    </message>
+    <message>
+        <source>Same spot, same light, every 2–4 weeks. Select two photos to compare them; with none selected you see your first and latest.</source>
+        <translation>Același loc, aceeași lumină, la fiecare 2–4 săptămâni. Selectează două fotografii pentru a le compara; fără selecție vezi prima și ultima.</translation>
+    </message>
+    <message>
+        <source>No photos yet. Your first one is the &quot;before&quot; you&apos;ll be glad you took.</source>
+        <translation>Încă nu ai fotografii. Prima va fi „înainte”-ul pe care te vei bucura că l-ai făcut.</translation>
+    </message>
+    <message>
+        <source>Add a progress photo</source>
+        <translation>Adaugă o fotografie de progres</translation>
+    </message>
+    <message>
+        <source>Images (*.jpg *.jpeg *.png *.heic *.webp)</source>
+        <translation>Imagini (*.jpg *.jpeg *.png *.heic *.webp)</translation>
+    </message>
+    <message>
+        <source>Progress photo</source>
+        <translation>Fotografie de progres</translation>
+    </message>
+    <message>
+        <source>That file isn&apos;t an image Momentum can read.</source>
+        <translation>Fișierul nu este o imagine pe care Momentum o poate citi.</translation>
+    </message>
+    <message>
+        <source>Could not save the photo.</source>
+        <translation>Fotografia nu a putut fi salvată.</translation>
+    </message>
+    <message>
+        <source>Photo added</source>
+        <translation>Fotografie adăugată</translation>
+    </message>
+    <message>
+        <source>%1 kg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add at least two photos to compare.</source>
+        <translation>Adaugă cel puțin două fotografii pentru a compara.</translation>
+    </message>
+    <message>
+        <source>Before and after</source>
+        <translation>Înainte și după</translation>
+    </message>
+    <message>
+        <source>After</source>
+        <translation>După</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>Înainte</translation>
+    </message>
+    <message numerus="yes">
+        <source>Before and after · %n day(s) apart</source>
+        <translation>
+            <numerusform>Înainte și după · la %n zi distanță</numerusform>
+            <numerusform>Înainte și după · la %n zile distanță</numerusform>
+            <numerusform>Înainte și după · la %n de zile distanță</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Select the photos to delete first.</source>
+        <translation>Selectează mai întâi fotografiile de șters.</translation>
+    </message>
+    <message>
+        <source>Delete photos</source>
+        <translation>Șterge fotografiile</translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n photo(s) from this device?</source>
+        <translation>
+            <numerusform>Ștergi %n fotografie de pe acest dispozitiv?</numerusform>
+            <numerusform>Ștergi %n fotografii de pe acest dispozitiv?</numerusform>
+            <numerusform>Ștergi %n de fotografii de pe acest dispozitiv?</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -3701,12 +4555,12 @@
         <translation>▶ Pornește</translation>
     </message>
     <message>
-        <source>&lt;span style='color:#ff5a36'&gt;■&lt;/span&gt; Primary: %1 &amp;nbsp; &lt;span style='color:#fbbf24'&gt;■&lt;/span&gt; Secondary: %2</source>
-        <translation>&lt;span style='color:#ff5a36'&gt;■&lt;/span&gt; Principali: %1 &amp;nbsp; &lt;span style='color:#fbbf24'&gt;■&lt;/span&gt; Secundari: %2</translation>
+        <source>&lt;span style=&apos;color:#ff5a36&apos;&gt;■&lt;/span&gt; Primary: %1 &amp;nbsp; &lt;span style=&apos;color:#fbbf24&apos;&gt;■&lt;/span&gt; Secondary: %2</source>
+        <translation>&lt;span style=&apos;color:#ff5a36&apos;&gt;■&lt;/span&gt; Principali: %1 &amp;nbsp; &lt;span style=&apos;color:#fbbf24&apos;&gt;■&lt;/span&gt; Secundari: %2</translation>
     </message>
     <message>
         <source>—</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3750,7 +4604,7 @@ Antrenorul și efectele sunt desenate live; emblemele și trofeele sunt randate 
     </message>
     <message>
         <source>Qt Multimedia</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>unavailable</source>
@@ -3773,7 +4627,7 @@ Antrenorul și efectele sunt desenate live; emblemele și trofeele sunt randate 
         <translation>Muzică</translation>
     </message>
     <message>
-        <source>Let's go!</source>
+        <source>Let&apos;s go!</source>
         <translation>Hai să începem!</translation>
     </message>
     <message>
@@ -3786,7 +4640,7 @@ Antrenorul și efectele sunt desenate live; emblemele și trofeele sunt randate 
     </message>
     <message>
         <source>JSON (*.json)</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Template saved — edit it and import it back.</source>
@@ -3814,6 +4668,21 @@ Antrenorul și efectele sunt desenate live; emblemele și trofeele sunt randate 
     <message>
         <source>Rate your form for this set (1–5). Adds a form bonus of -20% … +20% XP.</source>
         <translation>Notează forma acestei serii (1–5). Adaugă un bonus de formă între -20% și +20% XP.</translation>
+    </message>
+</context>
+<context>
+    <name>mom::StreakCalendar</name>
+    <message>
+        <source>Streak calendar</source>
+        <translation>Calendarul seriei</translation>
+    </message>
+    <message>
+        <source>%1: %2 training days, %3 covered by a freeze</source>
+        <translation>%1: %2 zile de antrenament, %3 acoperite de un jeton</translation>
+    </message>
+    <message>
+        <source>● trained   ● freeze token used   ○ today</source>
+        <translation>● antrenat   ● jeton de înghețare folosit   ○ azi</translation>
     </message>
 </context>
 <context>
@@ -3871,15 +4740,15 @@ Primești unul la fiecare 7 zile (maxim 3).</translation>
     </message>
     <message>
         <source>%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>+%1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>+%1 XP</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Workout %1 pts</source>
@@ -3907,11 +4776,11 @@ Primești unul la fiecare 7 zile (maxim 3).</translation>
     </message>
     <message>
         <source>%1 min</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1  (+%2 XP)</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trophy unlocked: %1</source>
@@ -3938,16 +4807,28 @@ Primești unul la fiecare 7 zile (maxim 3).</translation>
         <translation>Record personal · %1: %2</translation>
     </message>
     <message>
-        <source>No quests completed this time — check the dashboard for today's.</source>
+        <source>No quests completed this time — check the dashboard for today&apos;s.</source>
         <translation>Nicio misiune terminată de data asta — vezi misiunile de azi pe ecranul principal.</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>×%1</source>
-        <translation type="unfinished" />
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share story</source>
+        <translation>Distribuie povestea</translation>
+    </message>
+    <message>
+        <source>A 1080×1920 story card of this workout</source>
+        <translation>Un card de poveste 1080×1920 al acestui antrenament</translation>
+    </message>
+    <message>
+        <source>%1 — %2 sets, %3 reps</source>
+        <translation>%1 — %2 serii, %3 repetări</translation>
     </message>
 </context>
 <context>
