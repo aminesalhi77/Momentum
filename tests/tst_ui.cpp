@@ -3,6 +3,7 @@
 // hit-testing decides which widget receives each click (catches overlays/attributes that would
 // swallow input). Uses the seeded demo profile alex / momentum123 in a throwaway data folder.
 #include "coach2d.h"
+#include "exporter.h"
 #include "appcontext.h"
 #include "demo.h"
 #include "mainwindow.h"
@@ -31,6 +32,7 @@ private slots:
     void initTestCase();
     void signInAndNavigate();
     void renderedAssets();
+    void storyCard();
 private:
     static void click(QWidget *top, QWidget *target)
     {
@@ -84,10 +86,11 @@ void TstUi::signInAndNavigate()
     QTRY_VERIFY_WITH_TIMEOUT(ctx.snapshot().valid, 10000);
 
     // 3. every sidebar entry is clickable and opens its page
-    const QList<QPushButton *> buttons = w.findChildren<QPushButton *>();
     int navigated = 0;
     for (MainWindow::Page p : {MainWindow::Trophies, MainWindow::Ladder, MainWindow::Leaderboard, MainWindow::Library,
                                MainWindow::Profile, MainWindow::Settings, MainWindow::Builder, MainWindow::Dashboard}) {
+        // looked up fresh each time: pages rebuild their own buttons when the snapshot refreshes
+        const QList<QPushButton *> buttons = w.findChildren<QPushButton *>();
         QPushButton *nav = nullptr;
         for (QPushButton *b : buttons)
             if (b->property("nav").toBool() && b->property("page").toInt() == int(p)) nav = b;
@@ -143,6 +146,31 @@ void TstUi::renderedAssets()
         tint.top = QColor(0xEF4444);
         QVERIFY(!art::renderedAvatar(p, tint).isNull());
     }
+}
+
+// The story share card renders a full 1080 × 1920 picture (saved when MOMENTUM_SHOT_DIR is set).
+void TstUi::storyCard()
+{
+    SessionResult r;
+    r.ok = true;
+    r.session.startedAt = QDateTime(QDate(2026, 11, 26), QTime(18, 0));
+    r.session.endedAt = r.session.startedAt.addSecs(47 * 60);
+    r.session.totalVolumeKg = 6420;
+    for (int i = 0; i < 14; ++i) r.session.sets << SetEntry();
+    r.sessionXp = 412;
+    r.bonusXp = 60;
+    r.newLeague = 24;
+    r.streak = 12;
+    RankCardData c;
+    c.displayName = QStringLiteral("Alex");
+    c.look.species = 1;
+    c.look.background = 3;
+    const QImage img = Exporter::renderStoryCard(r, c, {QStringLiteral("Barbell Squat — 4 sets, 32 reps"),
+                                                       QStringLiteral("Bench Press — 4 sets, 30 reps"),
+                                                       QStringLiteral("Barbell Row — 3 sets, 30 reps")});
+    QCOMPARE(img.size(), QSize(1080, 1920));
+    QVERIFY(img.pixelColor(540, 400) != img.pixelColor(10, 400));
+    if (qEnvironmentVariableIsSet("MOMENTUM_SHOT_DIR")) img.save(qEnvironmentVariable("MOMENTUM_SHOT_DIR") + QStringLiteral("/story.png"));
 }
 
 QTEST_MAIN(TstUi)

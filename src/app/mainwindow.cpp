@@ -2,6 +2,8 @@
 #include "mainwindow.h"
 #include "platform.h"
 #include "onboarding.h"
+#include "seasons.h"
+#include "filebridge.h"
 #include "crashguard.h"
 #include <QToolButton>
 #include "trainingwidgets.h"
@@ -273,6 +275,19 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
         go(Live);
     });
     connect(m_live, &LivePage::finished, this, &MainWindow::onSessionFinished);
+    // season rewards: reaching Challenger / Champion in any season unlocks portrait items for good
+    connect(m_ctx, &AppContext::snapshotChanged, this, [this] {
+        const RankSnapshot &s = m_ctx->snapshot();
+        if (!s.valid) return;
+        const int bits = Seasons::rewardBitsFor(Seasons::current(s.sessions).tier);
+        if ((s.profile.look.seasonRewards | bits) == s.profile.look.seasonRewards) return;
+        mom::Profile p = s.profile;
+        const int fresh = bits & ~p.look.seasonRewards;
+        p.look.seasonRewards |= bits;
+        m_ctx->saveProfile(p);
+        m_toast->showMessage(fresh & 2 ? tr("Season Champion! The Champion's hall background is yours.")
+                                       : tr("Season Challenger! The Season crown is now in your portrait items."));
+    });
     // first run: four questions, then a plan (OnboardingDialog), once per profile
     connect(m_ctx, &AppContext::snapshotChanged, this, [this] {
         if (m_onboardChecked || !m_ctx->snapshot().valid) return;
@@ -289,6 +304,13 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     });
     connect(m_summary, &SummaryPage::done, this, [this] { go(Dashboard); });
     connect(m_summary, &SummaryPage::exportRankCard, m_profile, &ProfilePage::exportRankCard);
+    connect(m_summary, &SummaryPage::shareStory, this, [this](const QImage &card) {
+        const QString path = files::saveTarget(this, tr("Share story"), QStringLiteral("momentum-story.png"), tr("PNG image (*.png)"));
+        if (path.isEmpty()) return;
+        if (!card.save(path)) { m_toast->showMessage(tr("Could not save the story card.")); return; }
+        m_toast->showMessage(files::exportedMessage(path));
+        files::deliver(path, QStringLiteral("image/png"), tr("My Momentum workout"));
+    });
     connect(m_profile, &ProfilePage::signOutRequested, this, [this] {
         m_ctx->signOut();
         m_login->reload();

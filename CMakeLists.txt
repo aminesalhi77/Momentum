@@ -82,6 +82,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         src/core/progression.h        src/core/progression.cpp
         src/core/poselibrary.h        src/core/poselibrary.cpp
         src/core/training.h           src/core/training.cpp
+        src/core/seasons.h            src/core/seasons.cpp
         src/db/database.h             src/db/database.cpp
         src/db/schema.sql)
     target_include_directories(momentum_core PUBLIC src src/core src/db)

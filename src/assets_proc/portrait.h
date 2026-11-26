@@ -44,6 +44,10 @@ QString slotName(PortraitSlot slot);
 // Which slots make sense for a species (hair and beards only on humanoid heads).
 bool slotApplies(PortraitSlot slot, int species);
 
+// Whether this item is available: league unlocks, plus season rewards (look.seasonRewards).
+bool itemUnlocked(PortraitSlot slot, int index, const AvatarLook &look, int leagueIndex);
+// Season-reward bit an item needs (0 = a normal league unlock).
+int seasonRewardBit(PortraitSlot slot, int index);
 // Clamps every item to what the league has unlocked (keeps the user's picks otherwise).
 AvatarLook clampPortrait(AvatarLook look, int leagueIndex);
 // Mood from the player's state.

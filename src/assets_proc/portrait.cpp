@@ -36,7 +36,7 @@ const Item kHeadwear[] = {
     {QT_TRANSLATE_NOOP("Portrait", "Backwards cap"), 1}, {QT_TRANSLATE_NOOP("Portrait", "Bandana"), 1},
     {QT_TRANSLATE_NOOP("Portrait", "Viking helmet"), 3}, {QT_TRANSLATE_NOOP("Portrait", "Laurel wreath"), 4},
     {QT_TRANSLATE_NOOP("Portrait", "Spartan helmet"), 5}, {QT_TRANSLATE_NOOP("Portrait", "Crown"), 6},
-    {QT_TRANSLATE_NOOP("Portrait", "Flame crown"), 9}};
+    {QT_TRANSLATE_NOOP("Portrait", "Flame crown"), 9}, {QT_TRANSLATE_NOOP("Portrait", "Season crown"), -2}};
 const Item kEyewear[] = {
     {QT_TRANSLATE_NOOP("Portrait", "None"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Round"), 0},
     {QT_TRANSLATE_NOOP("Portrait", "Rectangular"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Sport shades"), 0},
@@ -57,7 +57,8 @@ const Item kBackground[] = {
     {QT_TRANSLATE_NOOP("Portrait", "Inferno"), 4}, {QT_TRANSLATE_NOOP("Portrait", "Galaxy"), 6},
     {QT_TRANSLATE_NOOP("Portrait", "Ocean"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Forest"), 0},
     {QT_TRANSLATE_NOOP("Portrait", "City night"), 1}, {QT_TRANSLATE_NOOP("Portrait", "Snow peaks"), 2},
-    {QT_TRANSLATE_NOOP("Portrait", "Stadium lights"), 3}, {QT_TRANSLATE_NOOP("Portrait", "Comic burst"), 5}};
+    {QT_TRANSLATE_NOOP("Portrait", "Stadium lights"), 3}, {QT_TRANSLATE_NOOP("Portrait", "Comic burst"), 5},
+    {QT_TRANSLATE_NOOP("Portrait", "Champion's hall"), -3}};   // negative family = season reward bit (-2 → 1, -3 → 2)
 const Item kEyeShape[] = {
     {QT_TRANSLATE_NOOP("Portrait", "Almond"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Round"), 0},
     {QT_TRANSLATE_NOOP("Portrait", "Narrow"), 0}, {QT_TRANSLATE_NOOP("Portrait", "Hooded"), 0},
@@ -1011,6 +1012,20 @@ void drawHeadwear(const Ctx &c, const Geo &g)
         shape(p, helm.subtracted(opening.simplified()), QColor(0xC9A227), 0.7);
         break;
     }
+    case 11: {  // season crown: a gold circlet with a crimson gem and laurel tips
+        QPainterPath band;
+        band.moveTo(500 - w * 0.95, top + 120);
+        band.quadTo(500, top + 60, 500 + w * 0.95, top + 120);
+        band.lineTo(500 + w * 0.92, top + 160);
+        band.quadTo(500, top + 104, 500 - w * 0.92, top + 160);
+        band.closeSubpath();
+        shape(p, band, QColor(0xF5C542), 0.5);
+        shape(p, poly({{500., top - 20}, {470., top + 60}, {500., top + 100}, {530., top + 60}}), QColor(0xE3283A), 0.4);
+        for (int side : {-1, 1})
+            for (int i = 0; i < 3; ++i)
+                shape(p, ell(500 + side * (w * 0.45 + i * 36), top + 80 + i * 10, 22, 10), QColor(0xFDE68A), 0.2);
+        break;
+    }
     case 9: case 10: {   // crown / flame crown
         const bool flame = c.s.look.headwear == 10;
         QPainterPath cr;
@@ -1473,6 +1488,31 @@ void drawBackground(const Ctx &c, const QColor &glow)
         }
         break;
     }
+    case 12: {  // champion's hall (season reward): gold banners, falling confetti, a spotlight
+        sky(p, {{0, 0x1C1405}, {1, 0x3F2A06}});
+        glowAt(p, QPointF(500, 200), 520, QColor(0xFDE047), 0.35);
+        for (int i = 0; i < 5; ++i) {
+            const double x = 100 + i * 200;
+            QPainterPath banner;
+            banner.moveTo(x - 45, 0);
+            banner.lineTo(x + 45, 0);
+            banner.lineTo(x + 45, 360 + 10 * std::sin(t + i));
+            banner.lineTo(x, 320 + 10 * std::sin(t + i));
+            banner.lineTo(x - 45, 360 + 10 * std::sin(t + i));
+            banner.closeSubpath();
+            shape(p, banner, i % 2 ? QColor(0xE3283A) : QColor(0xB8860B), 0.4);
+        }
+        for (int i = 0; i < 60; ++i) {
+            const double ph = fr(t * (0.06 + 0.05 * rnd(i)) + rnd(i + 4));
+            p->save();
+            p->translate(rnd(i + 7) * 1000 + 30 * std::sin(t * 2 + i), ph * 1000);
+            p->rotate(t * 200 + i * 40);
+            p->setBrush(i % 3 == 0 ? QColor(0xFDE047) : i % 3 == 1 ? QColor(0xE3283A) : QColor(0xF8FAFC));
+            p->drawRect(QRectF(-8, -4, 16, 8));
+            p->restore();
+        }
+        break;
+    }
     default: {  // league colours: a slow light-ray burst in the league's glow with floating motes
         QRadialGradient g(QPointF(500, 380), 760);
         g.setColorAt(0, glow.lighter(125));
@@ -1573,6 +1613,7 @@ int slotUnlockLeague(PortraitSlot slot, int index)
     int n = 0;
     const Item *t = table(slot, &n);
     if (!t) return 0;
+    if (t[qBound(0, index, n - 1)].family < 0) return Leagues::kCount;   // season reward, not a league unlock
     return Leagues::familyFirstIndex(LeagueFamily(qBound(0, t[qBound(0, index, n - 1)].family, int(LeagueFamily::Count) - 1)));
 }
 
@@ -1606,9 +1647,24 @@ bool slotApplies(PortraitSlot slot, int species)
     return true;
 }
 
+int seasonRewardBit(PortraitSlot slot, int index)
+{
+    int n = 0;
+    const Item *t = table(slot, &n);
+    if (!t || index < 0 || index >= n || t[index].family >= 0) return 0;
+    return t[index].family == -2 ? 1 : 2;
+}
+
+bool itemUnlocked(PortraitSlot slot, int index, const AvatarLook &look, int leagueIndex)
+{
+    if (index < 0 || index >= slotCount(slot)) return false;
+    if (const int bit = seasonRewardBit(slot, index)) return look.seasonRewards & bit;
+    return slotUnlockLeague(slot, index) <= leagueIndex;
+}
+
 AvatarLook clampPortrait(AvatarLook l, int leagueIndex)
 {
-    auto ok = [&](PortraitSlot s, int v) { return v >= 0 && v < slotCount(s) && slotUnlockLeague(s, v) <= leagueIndex; };
+    auto ok = [&](PortraitSlot s, int v) { return itemUnlocked(s, v, l, leagueIndex); };
     if (!ok(PortraitSlot::Species, l.species)) l.species = 0;
     if (!ok(PortraitSlot::Headwear, l.headwear)) l.headwear = 0;
     if (!ok(PortraitSlot::Eyewear, l.glasses)) l.glasses = 0;

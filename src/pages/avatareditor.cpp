@@ -341,11 +341,13 @@ void AvatarEditor::refreshThumbnails()
             // face shapes are subtle at 58 px: show those as a close-up of the face
             if (slot >= art::PortraitSlot::EyeShape) ps.zoom = slot == art::PortraitSlot::Jaw || slot == art::PortraitSlot::Cheeks ? 1.35 : 1.9;
             const int unlock = art::slotUnlockLeague(slot, i);
-            const bool locked = unlock > m_league;
-            if (locked) nextUnlock = qMin(nextUnlock, unlock);
+            const int reward = art::seasonRewardBit(slot, i);
+            const bool locked = !art::itemUnlocked(slot, i, m_look, m_league);
+            if (locked && !reward) nextUnlock = qMin(nextUnlock, unlock);
             const QString name = art::slotItemName(slot, i);
-            m_tiles[si][i]->setPicture(art::portraitPixmap(ps, 58, dpr), locked,
-                                       locked ? tr("%1 — unlocks at %2").arg(name, Leagues::at(unlock).name()) : name);
+            const QString why = reward ? tr("%1 — season reward: reach %2 in a season").arg(name, reward == 1 ? tr("Challenger") : tr("Champion"))
+                                       : tr("%1 — unlocks at %2").arg(name, Leagues::at(qMin(unlock, Leagues::kCount - 1)).name());
+            m_tiles[si][i]->setPicture(art::portraitPixmap(ps, 58, dpr), locked, locked ? why : name);
         }
     }
     m_unlockHint->setText(nextUnlock < Leagues::kCount

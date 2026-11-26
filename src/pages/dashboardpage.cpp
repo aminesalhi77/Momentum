@@ -9,6 +9,7 @@
 #include "leagues.h"
 #include "theme.h"
 #include "ranking.h"
+#include "seasons.h"
 #include "gauges.h"
 #include <QDialog>
 
@@ -67,6 +68,31 @@ DashboardPage::DashboardPage(AppContext *ctx, QWidget *parent) : QWidget(parent)
         h->addWidget(go);
         ui->contentLayout->insertWidget(ui->contentLayout->indexOf(ui->headerLayout) + 1, card);
         m_restCard = card;
+    }
+    {   // season: 8 weeks, four tiers on season XP, exclusive portrait rewards
+        auto *card = new QFrame(this);
+        card->setProperty("card", "soft");
+        auto *v = new QVBoxLayout(card);
+        v->setContentsMargins(16, 12, 16, 12);
+        v->setSpacing(6);
+        m_seasonHead = new QLabel(card);
+        m_seasonHead->setProperty("role", "eyebrow");
+        v->addWidget(m_seasonHead);
+        auto *row = new QHBoxLayout();
+        m_seasonTier = new QLabel(card);
+        m_seasonTier->setProperty("role", "title");
+        row->addWidget(m_seasonTier);
+        row->addStretch(1);
+        v->addLayout(row);
+        m_seasonBar = new QProgressBar(card);
+        m_seasonBar->setTextVisible(false);
+        m_seasonBar->setMaximumHeight(10);
+        v->addWidget(m_seasonBar);
+        m_seasonHint = new QLabel(card);
+        m_seasonHint->setProperty("role", "faint");
+        m_seasonHint->setWordWrap(true);
+        v->addWidget(m_seasonHint);
+        ui->contentLayout->insertWidget(ui->contentLayout->indexOf(m_restCard) + 1, card);
     }
     {   // streak calendar: trained days and the days a freeze token saved
         auto *cal = new RippleButton(tr("Calendar"), ui->streakCard);
@@ -232,6 +258,14 @@ void DashboardPage::refresh()
         }
         // the rest-day card shows when there is a streak to protect and nothing logged today
         m_restCard->setVisible(!s.streak.activeToday && s.streak.current > 0 && !m_ctx->workouts().active());
+        const SeasonInfo si = Seasons::current(s.sessions);
+        m_seasonHead->setText(tr("SEASON %1 · %n DAY(S) LEFT", nullptr, si.daysLeft).arg(si.number));
+        m_seasonTier->setText(tr("%1 · %2 season XP").arg(Seasons::tierName(si.tier), loc.toString(si.xp)));
+        m_seasonBar->setMaximum(1000);
+        m_seasonBar->setValue(si.nextTierAt ? int(1000.0 * (si.xp - si.tierFloor) / qMax<qint64>(1, si.nextTierAt - si.tierFloor)) : 1000);
+        m_seasonHint->setText(si.tier < 2 ? tr("%1 XP to %2. Reach Challenger this season for the Season crown.").arg(loc.toString(si.nextTierAt - si.xp), Seasons::tierName(si.tier + 1))
+                              : si.tier < 3 ? tr("%1 XP to Champion for the Champion's hall background.").arg(loc.toString(si.nextTierAt - si.xp))
+                                            : tr("Champion! Both season rewards are yours. Your league never resets."));
     }
 
     const League &L = Leagues::at(s.leagueIndex);

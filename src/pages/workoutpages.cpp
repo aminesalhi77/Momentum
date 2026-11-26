@@ -9,6 +9,7 @@
 #include "gauges.h"
 #include "leagues.h"
 #include "rigplayer.h"
+#include "exporter.h"
 #include "soundservice.h"
 #include "theme.h"
 #include "trophy.h"
@@ -1232,8 +1233,10 @@ SummaryPage::SummaryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     left->addStretch();
     auto *btns = new QHBoxLayout();
     auto *share = button(tr("Export rank card"), tr("Save a shareable PNG"), this);
+    auto *story = button(tr("Share story"), tr("A 1080×1920 story card of this workout"), this);
     auto *done = button(tr("Back to dashboard"), tr("Done (Enter)"), this, "primary");
     done->setDefault(true);
+    btns->addWidget(story);
     btns->addWidget(share);
     btns->addStretch();
     btns->addWidget(done);
@@ -1245,6 +1248,19 @@ SummaryPage::SummaryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     root->addWidget(m_avatar, 2, Qt::AlignCenter);
     connect(done, &QPushButton::clicked, this, &SummaryPage::done);
     connect(share, &QPushButton::clicked, this, &SummaryPage::exportRankCard);
+    connect(story, &QPushButton::clicked, this, [this] {
+        QStringList lines;
+        QHash<int, QPair<int, int>> per;   // exercise → sets, reps
+        QVector<int> order;
+        for (const SetEntry &e : m_last.session.sets) {
+            if (!per.contains(e.exerciseId)) order << e.exerciseId;
+            per[e.exerciseId].first += 1;
+            per[e.exerciseId].second += e.reps;
+        }
+        for (int id : order)
+            lines << tr("%1 — %2 sets, %3 reps").arg(m_ctx->snapshot().exById.value(id).name).arg(per[id].first).arg(per[id].second);
+        emit shareStory(Exporter::renderStoryCard(m_last, m_ctx->card(), lines));
+    });
 }
 
 // Crimson "PR" seal for personal records on the summary.
@@ -1272,6 +1288,7 @@ static QPixmap prBadge(int size, qreal dpr)
 
 void SummaryPage::present(const SessionResult &r)
 {
+    m_last = r;
     const QLocale loc;
     m_emblem->setLeague(r.newLeague);
     m_leagueLabel->setText(Leagues::at(r.newLeague).name());

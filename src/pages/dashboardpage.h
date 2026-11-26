@@ -8,6 +8,7 @@
 #include <memory>
 
 class QLabel;
+class QProgressBar;
 
 namespace Ui { class DashboardPage; }
 
@@ -42,6 +43,8 @@ private:
     qint64 m_shownXp = -1;
     QWidget *m_quick = nullptr;   // RippleButton
     QWidget *m_restCard = nullptr;
+    QLabel *m_seasonHead = nullptr, *m_seasonTier = nullptr, *m_seasonHint = nullptr;
+    QProgressBar *m_seasonBar = nullptr;
     QLabel *m_quickHint = nullptr;
 };
 

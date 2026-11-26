@@ -200,10 +200,12 @@ public:
 signals:
     void done();
     void exportRankCard();
+    void shareStory(const QImage &card);
 private:
     AppContext *m_ctx;
     QLabel *m_xp, *m_stats, *m_cooldown, *m_leagueLabel;
     XpChipRow *m_breakdown;
+    SessionResult m_last;
     QWidget *m_questBox;
     QVBoxLayout *m_questLayout;
     XpBar *m_bar;

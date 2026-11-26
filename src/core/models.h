@@ -101,6 +101,7 @@ struct AvatarLook {
     int cheekShape = 0;                // soft, high cheekbones, round, hollow
     int jawShape = 0;                  // square, oval, round, pointed, wide
     int browStyle = 0;                 // straight, arched, thick, thin, angled
+    int seasonRewards = 0;             // bits: 1 season Challenger, 2 season Champion (seasons.h)
     // derived from rank (persisted so rank cards / friends render the same avatar)
     int muscleDefLevel = 0;            // 0..5
     int auraLevel = 0;                 // 0..4
