@@ -43,6 +43,7 @@ private:
     QWidget *buildHistoryTab();
     QWidget *buildDataTab();
     QWidget *buildAccountTab();
+    class ProgressPhotos *m_photos = nullptr;
     void refreshAccount();
     QLabel *m_pwStatus = nullptr;
     QPushButton *m_pwSet = nullptr, *m_pwRemove = nullptr;

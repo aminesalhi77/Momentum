@@ -206,6 +206,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         src/pages/rankpages.h           src/pages/rankpages.cpp
         src/pages/profilepage.h         src/pages/profilepage.cpp
         src/pages/onboarding.h          src/pages/onboarding.cpp
+        src/pages/progressphotos.h      src/pages/progressphotos.cpp
         src/services/filebridge.h       src/services/filebridge.cpp
         ${MOMENTUM_UI})
     target_include_directories(momentum_app PUBLIC src/app src/pages)

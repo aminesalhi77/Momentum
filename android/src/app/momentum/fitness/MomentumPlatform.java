@@ -132,6 +132,13 @@ public class MomentumPlatform {
         return am != null && am.isEnabled() && am.isTouchExplorationEnabled();
     }
 
+    // ---- home-screen widget
+    public static void updateWidget(Context ctx, int streak, String title, String sub, boolean trained) {
+        ctx.getSharedPreferences(MomentumWidget.PREFS, Context.MODE_PRIVATE).edit()
+                .putInt("streak", streak).putString("title", title).putString("sub", sub).putBoolean("trained", trained).apply();
+        try { MomentumWidget.refreshAll(ctx); } catch (Exception ignored) { }
+    }
+
     public static void markTrainedToday(Context ctx) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("lastTrained", today()).apply();
     }

@@ -275,6 +275,16 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
         go(Live);
     });
     connect(m_live, &LivePage::finished, this, &MainWindow::onSessionFinished);
+    // home-screen widget (Android): streak and today's workout
+    connect(m_ctx, &AppContext::snapshotChanged, this, [this] {
+        const RankSnapshot &s = m_ctx->snapshot();
+        if (!s.valid || !platform::isMobile()) return;
+        QString title = tr("Quick workout");
+        if (const Program *pr = Programs::find(m_ctx->settings().programKey(s.profile.id)); pr && !pr->days.isEmpty())
+            title = pr->days[m_ctx->settings().programDay(s.profile.id) % pr->days.size()].name;
+        platform::updateWidget(s.streak.current, title,
+                               s.streak.activeToday ? tr("Trained today ✓") : tr("Tap to start · keep the streak"), s.streak.activeToday);
+    });
     // season rewards: reaching Challenger / Champion in any season unlocks portrait items for good
     connect(m_ctx, &AppContext::snapshotChanged, this, [this] {
         const RankSnapshot &s = m_ctx->snapshot();

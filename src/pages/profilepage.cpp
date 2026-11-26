@@ -7,6 +7,7 @@
 #include "exercisecatalog.h"
 #include "exporter.h"
 #include "filebridge.h"
+#include "progressphotos.h"
 #include "platform.h"
 #include "syncservice.h"
 #include "gauges.h"
@@ -80,6 +81,9 @@ ProfilePage::ProfilePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     m_tabs->addTab(buildAvatarTab(), tr("Avatar"));
     m_tabs->addTab(buildBodyTab(), tr("Body && measurements"));
     m_tabs->addTab(buildHistoryTab(), tr("History"));
+    m_photos = new ProgressPhotos(m_ctx, this);
+    m_tabs->addTab(m_photos, tr("Photos"));
+    connect(m_tabs, &QTabWidget::currentChanged, this, [this] { if (m_tabs->currentWidget() == m_photos) m_photos->refresh(); });
     m_tabs->addTab(buildDataTab(), tr("Data && sharing"));
     m_tabs->addTab(buildAccountTab(), tr("Account"));
     root->addWidget(m_tabs, 1);

@@ -64,6 +64,13 @@ double systemFontScale()
     return QJniObject::callStaticMethod<jfloat>(kHelper, "fontScale", "(Landroid/content/Context;)F", context().object());
 }
 
+void updateWidget(int streak, const QString &title, const QString &sub, bool trainedToday)
+{
+    QJniObject::callStaticMethod<void>(kHelper, "updateWidget", "(Landroid/content/Context;ILjava/lang/String;Ljava/lang/String;Z)V",
+                                       context().object(), jint(streak), QJniObject::fromString(title).object<jstring>(),
+                                       QJniObject::fromString(sub).object<jstring>(), jboolean(trainedToday));
+}
+
 bool screenReaderOn()
 {
     return QJniObject::callStaticMethod<jboolean>(kHelper, "screenReaderOn", "(Landroid/content/Context;)Z", context().object());
@@ -79,6 +86,7 @@ void shareFile(const QString &, const QString &, const QString &) {}
 void duckOtherAudio(bool) {}
 double systemFontScale() { return 1.0; }
 bool screenReaderOn() { return false; }
+void updateWidget(int, const QString &, const QString &, bool) {}
 #endif
 
 } // namespace mom::platform

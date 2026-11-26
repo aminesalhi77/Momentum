@@ -37,6 +37,14 @@
             <meta-data android:name="android.app.arguments" android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
         </activity>
         <receiver android:name="app.momentum.fitness.ReminderReceiver" android:exported="false" />
+        <!-- home-screen widget: streak + today's workout -->
+        <receiver android:name="app.momentum.fitness.MomentumWidget" android:exported="false"
+            android:label="Momentum">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/momentum_widget_info" />
+        </receiver>
         <!-- share sheet: exports (CSV, rank card, crash report) are served from the app cache -->
         <provider android:name="app.momentum.fitness.MomentumFileProvider"
             android:authorities="app.momentum.fitness.files"

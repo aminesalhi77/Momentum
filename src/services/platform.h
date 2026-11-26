@@ -25,5 +25,7 @@ void duckOtherAudio(bool on);
 double systemFontScale();
 // True when a screen reader (TalkBack) is running.
 bool screenReaderOn();
+// Home-screen widget text: streak days, today's workout, a short status line.
+void updateWidget(int streak, const QString &title, const QString &sub, bool trainedToday);
 
 } // namespace mom::platform
