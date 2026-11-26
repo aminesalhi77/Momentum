@@ -76,7 +76,8 @@ bool screenReaderOn()
     return QJniObject::callStaticMethod<jboolean>(kHelper, "screenReaderOn", "(Landroid/content/Context;)Z", context().object());
 }
 #else
-bool isMobile() { return false; }
+// MOMENTUM_PHONE_PREVIEW=1 makes the desktop build behave like the phone (wording, layout) for QA and store shots
+bool isMobile() { static const bool phone = qEnvironmentVariableIntValue("MOMENTUM_PHONE_PREVIEW") == 1; return phone; }
 void vibrate(int) {}
 void keepScreenOn(bool) {}
 void scheduleDailyReminder(bool, const QTime &, const QString &, const QString &) {}

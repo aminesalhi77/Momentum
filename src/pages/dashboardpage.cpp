@@ -27,8 +27,10 @@ namespace mom {
 namespace {
 void clearLayout(QLayout *l)
 {
+    // recursive: buttons inside nested rows used to survive and float over the new content
     while (QLayoutItem *it = l->takeAt(0)) {
-        if (it->widget()) it->widget()->deleteLater();
+        if (QWidget *w = it->widget()) { w->hide(); w->deleteLater(); }
+        if (QLayout *child = it->layout()) clearLayout(child);
         delete it;
     }
 }
@@ -81,8 +83,8 @@ DashboardPage::DashboardPage(AppContext *ctx, QWidget *parent) : QWidget(parent)
         auto *row = new QHBoxLayout();
         m_seasonTier = new QLabel(card);
         m_seasonTier->setProperty("role", "title");
-        row->addWidget(m_seasonTier);
-        row->addStretch(1);
+        m_seasonTier->setWordWrap(true);
+        row->addWidget(m_seasonTier, 1);
         v->addLayout(row);
         m_seasonBar = new QProgressBar(card);
         m_seasonBar->setTextVisible(false);
@@ -259,7 +261,7 @@ void DashboardPage::refresh()
         // the rest-day card shows when there is a streak to protect and nothing logged today
         m_restCard->setVisible(!s.streak.activeToday && s.streak.current > 0 && !m_ctx->workouts().active());
         const SeasonInfo si = Seasons::current(s.sessions);
-        m_seasonHead->setText(tr("SEASON %1 · %n DAY(S) LEFT", nullptr, si.daysLeft).arg(si.number));
+        m_seasonHead->setText((si.daysLeft == 1 ? tr("SEASON %1 · LAST DAY").arg(si.number) : tr("SEASON %1 · %2 DAYS LEFT").arg(si.number).arg(si.daysLeft)));
         m_seasonTier->setText(tr("%1 · %2 season XP").arg(Seasons::tierName(si.tier), loc.toString(si.xp)));
         m_seasonBar->setMaximum(1000);
         m_seasonBar->setValue(si.nextTierAt ? int(1000.0 * (si.xp - si.tierFloor) / qMax<qint64>(1, si.nextTierAt - si.tierFloor)) : 1000);
@@ -354,11 +356,13 @@ void DashboardPage::refresh()
         // stat strip: bright figures, muted labels
         const QString num = tok().text.name(), lab = tok().textMuted.name();
         auto stat = [&](const QString &value, const QString &label) {
-            return QStringLiteral("<span style='color:%1; font-weight:700; font-size:%3px'>%4</span>"
-                                  "<span style='color:%2'>&nbsp;%5</span>")
-                .arg(num, lab).arg(Theme::instance().px(15)).arg(value.toHtmlEscaped(), label.toHtmlEscaped());
+            // each figure + label stays on one line; only the gaps between stats may wrap
+            const auto keep = [](QString t) { return t.toHtmlEscaped().replace(QLatin1Char(' '), QStringLiteral("&nbsp;")); };
+            return QStringLiteral("<span style='white-space:nowrap'><span style='color:%1; font-weight:700; font-size:%3px'>%4</span>"
+                                  "<span style='color:%2'>&nbsp;%5</span></span>")
+                .arg(num, lab).arg(Theme::instance().px(15)).arg(keep(value), keep(label));
         };
-        const QString gap = QStringLiteral("&nbsp;&nbsp;&nbsp;<span style='color:%1'>·</span>&nbsp;&nbsp;&nbsp;").arg(tok().textFaint.name());
+        const QString gap = QStringLiteral("&nbsp;&nbsp;<span style='color:%1'>·</span>&nbsp; ").arg(tok().textFaint.name());
         ui->statsLabel->setTextFormat(Qt::RichText);
         ui->statsLabel->setText(QStringList{stat(QString::number(s.sessions.size()), tr("workouts")),
                                             stat(loc.toString(qRound64(s.totalVolumeKg)) + QStringLiteral(" kg"), tr("moved")),
