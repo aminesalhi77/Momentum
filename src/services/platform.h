@@ -17,5 +17,13 @@ void scheduleDailyReminder(bool enabled, const QTime &at, const QString &title, 
 void markTrainedToday();
 // Android 13+: asks for the notification permission once.
 void requestNotificationPermission();
+// Opens the Android share sheet for a file in the app's cache (export, rank card, crash report).
+void shareFile(const QString &path, const QString &mimeType, const QString &title);
+// While a coach cue plays, music from other apps is lowered instead of paused (audio focus "duck").
+void duckOtherAudio(bool on);
+// The phone's text size setting (1.0 = default). Desktop: 1.0.
+double systemFontScale();
+// True when a screen reader (TalkBack) is running.
+bool screenReaderOn();
 
 } // namespace mom::platform

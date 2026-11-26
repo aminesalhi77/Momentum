@@ -22,6 +22,12 @@ public:
     void setLanguage(const QString &l);
     bool sound() const;
     void setSound(bool on);
+    bool coachVoice() const;               // spoken cues ("three more", "rest", "next: squats")
+    void setCoachVoice(bool on);
+    bool duckMusic() const;                // lower other apps' music during cues instead of pausing it
+    void setDuckMusic(bool on);
+    QString appVersionSeen() const;        // last version that ran (automatic backup on upgrade)
+    void setAppVersionSeen(const QString &v);
     double volume() const;
     void setVolume(double v);
     bool reminders() const;

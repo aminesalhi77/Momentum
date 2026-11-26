@@ -59,8 +59,43 @@ QFuture<std::optional<Profile>> AccountService::login(const QString &username, c
 {
     return m_db->run([username, password](Database &db) -> std::optional<Profile> {
         auto p = db.profileByUsername(username);
-        if (!p || !PasswordHasher::verify(password, p->passwordHash)) return std::nullopt;
+        if (!p) return std::nullopt;
+        if (p->passwordHash.isEmpty()) return p;                 // local profile without a password
+        if (!PasswordHasher::verify(password, p->passwordHash)) return std::nullopt;
         return p;
+    });
+}
+
+QFuture<std::optional<Profile>> AccountService::startupProfile(const QString &lastUser, bool trustDevice)
+{
+    return m_db->run([lastUser, trustDevice](Database &db) -> std::optional<Profile> {
+        const QVector<Profile> all = db.profiles();
+        auto open = [&](const Profile &p) { return trustDevice || p.passwordHash.isEmpty(); };
+        for (const Profile &p : all)
+            if (p.username == lastUser) return open(p) ? std::optional<Profile>(p) : std::nullopt;
+        if (all.size() == 1) return open(all.first()) ? std::optional<Profile>(all.first()) : std::nullopt;
+        if (!all.isEmpty()) return std::nullopt;
+        // first launch: a local profile, no password; the user can personalise it later
+        Profile p;
+        p.username = QStringLiteral("athlete");
+        p.displayName = tr("Athlete");
+        p.decayCheckedOn = QDate::currentDate();
+        const int id = db.createProfile(p);
+        if (id < 0) return std::nullopt;
+        db.unlockTrophy(id, Achievements::leagueTrophyKey(0), QDateTime::currentDateTime());
+        return db.profileByUsername(p.username);
+    });
+}
+
+QFuture<QString> AccountService::setPassword(int profileId, const QString &password)
+{
+    return m_db->run([profileId, password](Database &db) -> QString {
+        auto p = db.profile(profileId);
+        if (!p) return tr("Profile not found.");
+        if (!password.isEmpty())
+            if (QString e = validatePassword(password); !e.isEmpty()) return e;
+        p->passwordHash = password.isEmpty() ? QString() : PasswordHasher::hash(password);
+        return db.updateProfile(*p) ? QString() : db.lastError();
     });
 }
 
@@ -119,7 +154,8 @@ QFuture<QPair<int, QString>> AccountService::importProfile(const QString &path, 
         if (!f.open(QIODevice::ReadOnly)) return {-1, f.errorString()};
         const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
         if (root.value("fitprofile").toInt() != 1) return {-1, tr("Not a .fitprofile file.")};
-        if (QString e = validatePassword(newPassword); !e.isEmpty()) return {-1, e};
+        if (!newPassword.isEmpty())                                   // passwords are optional
+            if (QString e = validatePassword(newPassword); !e.isEmpty()) return {-1, e};
         const QJsonObject po = root.value("profile").toObject();
         Profile p;
         p.username = po.value("username").toString();
@@ -131,7 +167,7 @@ QFuture<QPair<int, QString>> AccountService::importProfile(const QString &path, 
         p.goal = Goal(qBound(0, po.value("goal").toInt(4), 4));
         p.birthDate = QDate::fromString(po.value("birthDate").toString(), Qt::ISODate);
         p.look = AvatarLook::fromJson(po.value("look").toObject());
-        p.passwordHash = PasswordHasher::hash(newPassword);
+        p.passwordHash = newPassword.isEmpty() ? QString() : PasswordHasher::hash(newPassword);
         p.decayCheckedOn = QDate::currentDate();
         const int id = db.createProfile(p);
         if (id < 0) return {-1, db.lastError()};
@@ -266,12 +302,17 @@ AppContext::AppContext(QObject *parent) : QObject(parent)
     m_sound = new SoundService(dataDir(), this);
     m_sound->setEnabled(m_settings->sound());
     m_sound->setVolume(m_settings->volume());
+    m_sound->setVoiceEnabled(m_settings->coachVoice());
+    m_sound->setDuckMusic(m_settings->duckMusic());
+    m_sound->setVoiceLocale(m_settings->language());
     connect(m_settings, &AppSettings::changed, this, [this](const QString &key) {
         if (key == QLatin1String("sync/folder"))
             m_sync->setBackend(std::make_shared<LocalFileSyncBackend>(m_settings->syncFolder()));
-        if (key.startsWith(QLatin1String("sound/"))) {
+        if (key.startsWith(QLatin1String("sound/")) || key.startsWith(QLatin1String("audio/"))) {
             m_sound->setEnabled(m_settings->sound());
             m_sound->setVolume(m_settings->volume());
+            m_sound->setVoiceEnabled(m_settings->coachVoice());
+            m_sound->setDuckMusic(m_settings->duckMusic());
         }
     });
 }

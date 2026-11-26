@@ -1,5 +1,6 @@
 // src/pages/loginpage.cpp
 #include "loginpage.h"
+#include "filebridge.h"
 #include "fx.h"
 #include "ui_login.h"
 #include "appsettings.h"
@@ -121,15 +122,16 @@ void LoginPage::startOnboarding()
 
 void LoginPage::importProfile()
 {
-    const QString path = QFileDialog::getOpenFileName(this, tr("Import profile"), QString(), tr("Momentum profile (*.fitprofile)"));
+    const QString path = files::openSource(this, tr("Import profile"), tr("Momentum profile (*.fitprofile)"));
     if (path.isEmpty()) return;
     bool ok = false;
-    const QString pw = QInputDialog::getText(this, tr("Set a password"), tr("Choose a password for the imported profile (8+ characters):"),
+    const QString pw = QInputDialog::getText(this, tr("Optional password"),
+                                             tr("Password for the imported profile (8+ characters), or leave empty for none:"),
                                              QLineEdit::Password, QString(), &ok);
     if (!ok) return;
     m_ctx->accounts().importProfile(path, pw).then(this, [this](const QPair<int, QString> &r) {
         if (r.first < 0) QMessageBox::warning(this, tr("Import failed"), r.second);
-        else ui->errorLabel->setText(tr("Profile imported. Sign in with your new password."));
+        else ui->errorLabel->setText(tr("Profile imported. Pick it from the list."));
         reload();
     });
 }

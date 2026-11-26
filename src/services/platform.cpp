@@ -45,6 +45,29 @@ void requestNotificationPermission()
     QJniObject::callStaticMethod<void>(kHelper, "requestNotificationPermission", "(Landroid/content/Context;)V",
                                        context().object());
 }
+
+void shareFile(const QString &path, const QString &mimeType, const QString &title)
+{
+    QJniObject::callStaticMethod<void>(kHelper, "shareFile", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
+                                       context().object(), QJniObject::fromString(path).object<jstring>(),
+                                       QJniObject::fromString(mimeType).object<jstring>(),
+                                       QJniObject::fromString(title).object<jstring>());
+}
+
+void duckOtherAudio(bool on)
+{
+    QJniObject::callStaticMethod<void>(kHelper, "duckOtherAudio", "(Landroid/content/Context;Z)V", context().object(), jboolean(on));
+}
+
+double systemFontScale()
+{
+    return QJniObject::callStaticMethod<jfloat>(kHelper, "fontScale", "(Landroid/content/Context;)F", context().object());
+}
+
+bool screenReaderOn()
+{
+    return QJniObject::callStaticMethod<jboolean>(kHelper, "screenReaderOn", "(Landroid/content/Context;)Z", context().object());
+}
 #else
 bool isMobile() { return false; }
 void vibrate(int) {}
@@ -52,6 +75,10 @@ void keepScreenOn(bool) {}
 void scheduleDailyReminder(bool, const QTime &, const QString &, const QString &) {}
 void markTrainedToday() {}
 void requestNotificationPermission() {}
+void shareFile(const QString &, const QString &, const QString &) {}
+void duckOtherAudio(bool) {}
+double systemFontScale() { return 1.0; }
+bool screenReaderOn() { return false; }
 #endif
 
 } // namespace mom::platform

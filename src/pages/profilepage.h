@@ -10,6 +10,8 @@
 class QTabWidget;
 class QTableWidget;
 class QLabel;
+class QPushButton;
+class QCheckBox;
 class QDoubleSpinBox;
 class QComboBox;
 class QDateEdit;
@@ -40,6 +42,11 @@ private:
     QWidget *buildBodyTab();
     QWidget *buildHistoryTab();
     QWidget *buildDataTab();
+    QWidget *buildAccountTab();
+    void refreshAccount();
+    QLabel *m_pwStatus = nullptr;
+    QPushButton *m_pwSet = nullptr, *m_pwRemove = nullptr;
+    QLineEdit *m_nameEdit = nullptr;
     AppContext *m_ctx;
     QTabWidget *m_tabs;
     AvatarEditor *m_editor;
@@ -71,6 +78,7 @@ private:
     AppContext *m_ctx;
     std::unique_ptr<Ui::SettingsPage> ui;
     bool m_loading = false;
+    QCheckBox *m_voiceCheck = nullptr, *m_duckCheck = nullptr;
 };
 
 } // namespace mom

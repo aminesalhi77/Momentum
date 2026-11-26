@@ -10,6 +10,7 @@
 #include <QAbstractSlider>
 #include <QAbstractScrollArea>
 #include <QScroller>
+#include <QSet>
 #include <QKeyEvent>
 #include <QScrollArea>
 #include <QHash>
@@ -157,13 +158,12 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     m_settings = new SettingsPage(ctx);
     m_pages = {m_login, m_dashboard, m_builder, m_live, m_summary, m_library, m_ladder, m_trophies, m_leaderboard, m_profile, m_settings};
     // Pages without their own scrolling are hosted in a scroll area: on desktop it simply fits,
-    // on a phone their stacked columns get the height they need (see setCompactMode).
-    const QHash<QWidget *, int> phoneHeights{{m_builder, 1480}, {m_live, 1260}, {m_summary, 1180},
-                                             {m_leaderboard, 1120}, {m_profile, 1380}};
+    // on a phone their stacked columns take exactly the height their content needs (no fixed
+    // page heights: those left big gaps or clipped content depending on the phone).
+    const QSet<QWidget *> scrolled{m_builder, m_live, m_summary, m_leaderboard, m_profile};
     for (QWidget *w : m_pages) {
         w->setAttribute(Qt::WA_StyledBackground, false);
-        if (phoneHeights.contains(w)) {
-            w->setProperty("phoneHeight", phoneHeights.value(w));
+        if (scrolled.contains(w)) {
             auto *sa = new QScrollArea(m_stack);
             sa->setWidgetResizable(true);
             sa->setFrameShape(QFrame::NoFrame);
@@ -262,7 +262,8 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     idleTimer->setInterval(5000);
     connect(idleTimer, &QTimer::timeout, this, [this] {
         const int mins = m_ctx->settings().idleMinutes();
-        if (mins > 0 && m_ctx->signedIn() && !m_screensaver->isVisible() && m_current != Live && isActiveWindow()
+        // the idle screensaver is a desktop feature; phones have their own lock screen
+        if (mins > 0 && !platform::isMobile() && m_ctx->signedIn() && !m_screensaver->isVisible() && m_current != Live && isActiveWindow()
             && m_idle.elapsed() > qint64(mins) * 60000)
             showScreensaver();
         checkReminder();
@@ -389,7 +390,6 @@ void MainWindow::setCompactMode(bool on)
     Theme::instance().apply();                      // re-polish: compact type sizes live in the style sheet
     for (QWidget *w : m_pages) {
         adaptive::apply(w, on);
-        if (w->property("phoneHeight").isValid()) w->setMinimumHeight(on ? w->property("phoneHeight").toInt() : 0);
     }
     go(m_current);
 }
@@ -531,7 +531,9 @@ void MainWindow::setLanguage(const QString &lang)
 void MainWindow::resizeEvent(QResizeEvent *e)
 {
     QMainWindow::resizeEvent(e);
-    setCompactMode(width() < adaptive::kCompactWidth);
+    // phones stay in the phone layout even in landscape; tablets and desktops go by width
+    const bool phone = platform::isMobile() && qMin(width(), height()) < 600;
+    setCompactMode(phone || width() < adaptive::kCompactWidth);
     for (QWidget *w : std::initializer_list<QWidget *>{m_rankUp, m_trophyOverlay, m_screensaver})
         if (w->isVisible()) w->setGeometry(m_bg->rect());
 }
@@ -575,15 +577,20 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e)
         }
     }
     switch (e->type()) {
-    case QEvent::MouseMove:
-    case QEvent::MouseButtonPress:
     case QEvent::KeyPress:
-        // Android system Back: step back to Home instead of closing the app
+        // Android system Back: step back to Home instead of closing the app. Only key events may be
+        // read as QKeyEvent: touches used to fall into this branch and read a random "key", which
+        // could throw the user back to Home in the middle of a tap.
         if (static_cast<QKeyEvent *>(e)->key() == Qt::Key_Back && m_current != Login && m_current != Dashboard
             && m_current != Live) {
             go(Dashboard);
             return true;
         }
+        m_idle.restart();
+        break;
+    case QEvent::MouseMove:
+    case QEvent::MouseButtonPress:
+    case QEvent::TouchBegin:
         m_idle.restart();
         break;
     case QEvent::Wheel:

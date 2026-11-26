@@ -39,6 +39,13 @@ QString AppSettings::syncFolder() const
     return m_s.value("sync/folder", def).toString();
 }
 void AppSettings::setSyncFolder(const QString &f) { put("sync/folder", QDir::cleanPath(f)); }
+bool AppSettings::coachVoice() const { return m_s.value("audio/coachVoice", true).toBool(); }
+void AppSettings::setCoachVoice(bool on) { put("audio/coachVoice", on); }
+bool AppSettings::duckMusic() const { return m_s.value("audio/duckMusic", true).toBool(); }
+void AppSettings::setDuckMusic(bool on) { put("audio/duckMusic", on); }
+QString AppSettings::appVersionSeen() const { return m_s.value("app/versionSeen").toString(); }
+void AppSettings::setAppVersionSeen(const QString &v) { put("app/versionSeen", v); }
+
 QString AppSettings::lastUser() const { return m_s.value("account/lastUser").toString(); }
 void AppSettings::setLastUser(const QString &u) { put("account/lastUser", u); }
 bool AppSettings::previewUsesAvatar() const { return m_s.value("ui/previewAvatar", false).toBool(); }

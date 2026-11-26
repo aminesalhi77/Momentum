@@ -39,6 +39,8 @@ class SettingsPage;
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
+    // Opens a profile without the login screen (app start, profile switcher).
+    void openProfile(const mom::Profile &p) { onSignedIn(p); }
     enum Page { Login = 0, Dashboard, Builder, Live, Summary, Library, Ladder, Trophies, Leaderboard, Profile, Settings, PageCount };
     explicit MainWindow(AppContext *ctx, QWidget *parent = nullptr);
     void go(Page p);

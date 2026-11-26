@@ -24,6 +24,12 @@ public:
     // Returns the new id, or -1 with `error` set (duplicate name, weak password…).
     QFuture<QPair<int, QString>> create(Profile p, const QString &password);
     QFuture<std::optional<Profile>> login(const QString &username, const QString &password);
+    // App start without a login screen: the last used profile, or a fresh local profile when the
+    // device has none. Password-protected profiles are only opened automatically when trustDevice
+    // is set (phones); otherwise nullopt and the profile picker is shown.
+    QFuture<std::optional<Profile>> startupProfile(const QString &lastUser, bool trustDevice);
+    // Adds, changes or (empty password) removes the optional password of a profile.
+    QFuture<QString> setPassword(int profileId, const QString &password);   // "" on success
     QFuture<bool> update(const Profile &p);
     QFuture<bool> remove(int profileId);
     QFuture<QString> exportProfile(int profileId, const QString &path);          // "" on success

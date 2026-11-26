@@ -1,18 +1,21 @@
 // src/pages/profilepage.cpp
 #include "profilepage.h"
-#include "rigclips.h"
 #include "ui_settings.h"
 #include "appsettings.h"
 #include "avatareditor.h"
 #include "artwidgets.h"
 #include "exercisecatalog.h"
 #include "exporter.h"
+#include "filebridge.h"
+#include "platform.h"
+#include "syncservice.h"
 #include "gauges.h"
 #include "leagues.h"
 #include "passwordhasher.h"
 #include "soundservice.h"
 #include "theme.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDesktopServices>
@@ -21,6 +24,7 @@
 #include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QFrame>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -68,7 +72,7 @@ ProfilePage::ProfilePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     root->setContentsMargins(32, 28, 32, 20);
     auto *head = new QHBoxLayout();
     head->addWidget(label(tr("Profile"), "h1", this), 1);
-    auto *signOut = button(tr("Sign out"), tr("Return to the profile picker"), this, "ghost");
+    auto *signOut = button(tr("Switch profile"), tr("Open another profile on this device"), this, "ghost");
     connect(signOut, &QPushButton::clicked, this, &ProfilePage::signOutRequested);
     head->addWidget(signOut);
     root->addLayout(head);
@@ -77,11 +81,120 @@ ProfilePage::ProfilePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     m_tabs->addTab(buildBodyTab(), tr("Body && measurements"));
     m_tabs->addTab(buildHistoryTab(), tr("History"));
     m_tabs->addTab(buildDataTab(), tr("Data && sharing"));
+    m_tabs->addTab(buildAccountTab(), tr("Account"));
     root->addWidget(m_tabs, 1);
     connect(m_ctx, &AppContext::snapshotChanged, this, &ProfilePage::refresh);
 }
 
 void ProfilePage::openTab(int index) { m_tabs->setCurrentIndex(index); }
+
+// Account: Momentum opens straight into your local profile. A name, an optional password and
+// (with online sync) a cloud account all live here instead of a login screen at launch.
+QWidget *ProfilePage::buildAccountTab()
+{
+    auto *w = new QWidget(this);
+    auto *l = new QVBoxLayout(w);
+    l->setContentsMargins(0, 16, 0, 0);
+    l->setSpacing(14);
+
+    auto *who = new QFrame(w);
+    who->setProperty("card", true);
+    auto *wl = new QVBoxLayout(who);
+    wl->addWidget(label(tr("YOUR NAME"), "eyebrow", who));
+    auto *nameRow = new QHBoxLayout();
+    m_nameEdit = new QLineEdit(who);
+    m_nameEdit->setMaxLength(32);
+    m_nameEdit->setAccessibleName(tr("Display name"));
+    nameRow->addWidget(m_nameEdit, 1);
+    auto *saveName = button(tr("Save"), tr("Shown on the leaderboard and your rank card"), who);
+    nameRow->addWidget(saveName);
+    wl->addLayout(nameRow);
+    connect(saveName, &QPushButton::clicked, this, [this] {
+        const QString n = m_nameEdit->text().trimmed();
+        if (n.isEmpty() || !m_ctx->snapshot().valid) return;
+        Profile p = m_ctx->snapshot().profile;
+        p.displayName = n;
+        m_ctx->saveProfile(p);
+        emit m_ctx->toast(tr("Name saved"));
+    });
+    l->addWidget(who);
+
+    auto *lock = new QFrame(w);
+    lock->setProperty("card", true);
+    auto *ll = new QVBoxLayout(lock);
+    ll->addWidget(label(tr("PASSWORD (OPTIONAL)"), "eyebrow", lock));
+    m_pwStatus = label(QString(), "muted", lock);
+    m_pwStatus->setWordWrap(true);
+    ll->addWidget(m_pwStatus);
+    auto *pwRow = new QHBoxLayout();
+    m_pwSet = button(tr("Set a password"), tr("Ask for a password when switching to this profile"), lock);
+    m_pwRemove = button(tr("Remove password"), QString(), lock, "ghost");
+    pwRow->addWidget(m_pwSet);
+    pwRow->addWidget(m_pwRemove);
+    pwRow->addStretch(1);
+    ll->addLayout(pwRow);
+    connect(m_pwSet, &QPushButton::clicked, this, [this] {
+        QDialog dlg(this);
+        dlg.setWindowTitle(tr("Profile password"));
+        auto *f = new QFormLayout(&dlg);
+        auto *a = new QLineEdit(&dlg), *b = new QLineEdit(&dlg);
+        a->setEchoMode(QLineEdit::Password);
+        b->setEchoMode(QLineEdit::Password);
+        f->addRow(tr("New password"), a);
+        f->addRow(tr("Repeat"), b);
+        auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+        f->addRow(bb);
+        connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+        connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+        if (dlg.exec() != QDialog::Accepted) return;
+        if (a->text() != b->text()) { emit m_ctx->toast(tr("The passwords don't match.")); return; }
+        m_ctx->accounts().setPassword(m_ctx->profileId(), a->text()).then(this, [this](const QString &err) {
+            emit m_ctx->toast(err.isEmpty() ? tr("Password set") : err);
+            m_ctx->refresh();
+        });
+    });
+    connect(m_pwRemove, &QPushButton::clicked, this, [this] {
+        m_ctx->accounts().setPassword(m_ctx->profileId(), QString()).then(this, [this](const QString &err) {
+            emit m_ctx->toast(err.isEmpty() ? tr("Password removed") : err);
+            m_ctx->refresh();
+        });
+    });
+    l->addWidget(lock);
+
+    auto *cloud = new QFrame(w);
+    cloud->setProperty("card", true);
+    auto *cl = new QVBoxLayout(cloud);
+    cl->addWidget(label(tr("CLOUD ACCOUNT"), "eyebrow", cloud));
+    auto *cloudText = label(tr("Back up your progress and compete with friends on other phones. Your training stays on "
+                               "this device until you connect."), "muted", cloud);
+    cloudText->setWordWrap(true);
+    cl->addWidget(cloudText);
+    for (const auto &[text, key] : {std::pair{tr("Continue with Google"), "google"}, std::pair{tr("Continue with Discord"), "discord"},
+                                    std::pair{tr("Create a Momentum account"), "momentum"}}) {
+        auto *b = button(text, QString(), cloud, key == QLatin1String("momentum") ? nullptr : "ghost");
+        b->setAccessibleName(text);
+        connect(b, &QPushButton::clicked, this, [this] {
+            emit m_ctx->toast(tr("Cloud accounts arrive with online sync — coming in the next update."));
+        });
+        cl->addWidget(b);
+    }
+    l->addWidget(cloud);
+    l->addStretch(1);
+    connect(m_ctx, &AppContext::snapshotChanged, this, &ProfilePage::refreshAccount);
+    return w;
+}
+
+void ProfilePage::refreshAccount()
+{
+    if (!m_pwStatus || !m_ctx->snapshot().valid) return;
+    const Profile &p = m_ctx->snapshot().profile;
+    if (!m_nameEdit->hasFocus()) m_nameEdit->setText(p.displayName);
+    const bool has = !p.passwordHash.isEmpty();
+    m_pwStatus->setText(has ? tr("This profile asks for its password when someone switches to it.")
+                            : tr("No password. Momentum opens straight into this profile."));
+    m_pwSet->setText(has ? tr("Change password") : tr("Set a password"));
+    m_pwRemove->setVisible(has);
+}
 
 QWidget *ProfilePage::buildAvatarTab()
 {
@@ -311,28 +424,40 @@ QWidget *ProfilePage::buildDataTab()
     const QVector<Action> actions{
         {tr("Export rank card (PNG)"), tr("A 1200×630 card with your avatar, league, XP and streak."), [this] { exportRankCard(); }},
         {tr("Export workouts (CSV)"), tr("Every set, ready for a spreadsheet."), [this] {
-             const QString path = QFileDialog::getSaveFileName(this, tr("Export CSV"), QStringLiteral("momentum-workouts.csv"), tr("CSV (*.csv)"));
+             const QString path = files::saveTarget(this, tr("Export CSV"), QStringLiteral("momentum-workouts.csv"), tr("CSV (*.csv)"));
              QString err;
-             if (!path.isEmpty()) emit m_ctx->toast(Exporter::exportCsv(m_ctx->snapshot(), path, &err) ? tr("Exported %1").arg(path) : err);
+             if (path.isEmpty()) return;
+             const bool ok = Exporter::exportCsv(m_ctx->snapshot(), path, &err);
+             emit m_ctx->toast(ok ? files::exportedMessage(path) : err);
+             if (ok) files::deliver(path, QStringLiteral("text/csv"), tr("Momentum workouts"));
          }},
         {tr("Export workouts (JSON)"), tr("Machine-readable sessions and sets."), [this] {
-             const QString path = QFileDialog::getSaveFileName(this, tr("Export JSON"), QStringLiteral("momentum-workouts.json"), tr("JSON (*.json)"));
+             const QString path = files::saveTarget(this, tr("Export JSON"), QStringLiteral("momentum-workouts.json"), tr("JSON (*.json)"));
              QString err;
-             if (!path.isEmpty()) emit m_ctx->toast(Exporter::exportJson(m_ctx->snapshot(), path, &err) ? tr("Exported %1").arg(path) : err);
+             if (path.isEmpty()) return;
+             const bool ok = Exporter::exportJson(m_ctx->snapshot(), path, &err);
+             emit m_ctx->toast(ok ? files::exportedMessage(path) : err);
+             if (ok) files::deliver(path, QStringLiteral("application/json"), tr("Momentum workouts"));
          }},
-        {tr("Export profile (.fitprofile)"), tr("Everything except your password: move to another PC."), [this] {
-             const QString path = QFileDialog::getSaveFileName(this, tr("Export profile"), m_ctx->snapshot().profile.username + QStringLiteral(".fitprofile"),
-                                                               tr("Momentum profile (*.fitprofile)"));
+        {tr("Export profile (.fitprofile)"), tr("Everything except your password: move to another phone or computer."), [this] {
+             const QString path = files::saveTarget(this, tr("Export profile"), m_ctx->snapshot().profile.username + QStringLiteral(".fitprofile"),
+                                                    tr("Momentum profile (*.fitprofile)"));
              if (path.isEmpty()) return;
              m_ctx->accounts().exportProfile(m_ctx->profileId(), path).then(this, [this, path](const QString &err) {
-                 emit m_ctx->toast(err.isEmpty() ? tr("Profile exported to %1").arg(path) : err);
+                 emit m_ctx->toast(err.isEmpty() ? files::exportedMessage(path) : err);
+                 if (err.isEmpty()) files::deliver(path, QStringLiteral("application/octet-stream"), tr("Momentum profile"));
              });
          }},
-        {tr("Share card to sync folder"), tr("Friends pointing at the same folder will see you."), [this] {
-             m_ctx->publishCard();
-             emit m_ctx->toast(tr("Rank card published."));
+        {tr("Send my rank card to a friend"), tr("They add it in Ranks → Leaderboard to compete with you."), [this] {
+             const QString path = files::saveTarget(this, tr("Rank card"), m_ctx->card().syncId + QStringLiteral(".momentum-card.json"),
+                                                    tr("Momentum rank card (*.momentum-card.json)"));
+             if (path.isEmpty()) return;
+             QString err;
+             const bool ok = LocalFileSyncBackend::writeCard(path, m_ctx->card(), &err);
+             emit m_ctx->toast(ok ? files::exportedMessage(path) : err);
+             if (ok) files::deliver(path, QStringLiteral("application/json"), tr("My Momentum rank card"));
          }},
-        {tr("Delete this profile…"), tr("Permanently removes your workouts and trophies from this PC."), [this] {
+        {tr("Delete this profile…"), tr("Permanently removes your workouts and trophies from this device."), [this] {
              if (QMessageBox::warning(this, tr("Delete profile"), tr("Delete %1 and all their data? This can't be undone.").arg(m_ctx->snapshot().profile.displayName),
                                       QMessageBox::Yes | QMessageBox::Cancel) != QMessageBox::Yes) return;
              const int id = m_ctx->profileId();
@@ -362,12 +487,12 @@ QWidget *ProfilePage::buildDataTab()
 
 void ProfilePage::exportRankCard()
 {
-    const QString path = QFileDialog::getSaveFileName(this, tr("Export rank card"),
-                                                      QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/momentum-rank-card.png"),
-                                                      tr("PNG image (*.png)"));
+    const QString path = files::saveTarget(this, tr("Export rank card"), QStringLiteral("momentum-rank-card.png"), tr("PNG image (*.png)"));
     if (path.isEmpty()) return;
     QString err;
-    emit m_ctx->toast(Exporter::saveRankCard(m_ctx->card(), path, &err) ? tr("Rank card saved to %1").arg(path) : err);
+    const bool ok = Exporter::saveRankCard(m_ctx->card(), path, &err);
+    emit m_ctx->toast(ok ? files::exportedMessage(path) : err);
+    if (ok) files::deliver(path, QStringLiteral("image/png"), tr("My Momentum rank"));
 }
 
 void ProfilePage::refresh()
@@ -523,6 +648,25 @@ SettingsPage::SettingsPage(AppContext *ctx, QWidget *parent) : QWidget(parent), 
     }
     ui->content->setMaximumWidth(920);   // a readable form column instead of full-width fields
     connect(ui->soundCheck, &QCheckBox::toggled, &s, &AppSettings::setSound);
+    {   // coach voice + music-friendly cues
+        m_voiceCheck = new QCheckBox(tr("Spoken cues (\u201cthree more\u201d, \u201crest\u201d, next exercise)"), ui->workoutCard);
+        m_duckCheck = new QCheckBox(tr("Lower my music during cues instead of pausing it"), ui->workoutCard);
+        m_voiceCheck->setEnabled(SoundService::voiceAvailable());
+        const int row = ui->workoutForm->rowCount();
+        ui->workoutForm->insertRow(row, tr("Coach voice"), m_voiceCheck);
+        ui->workoutForm->insertRow(row + 1, tr("Music"), m_duckCheck);
+        connect(m_voiceCheck, &QCheckBox::toggled, &s, &AppSettings::setCoachVoice);
+        connect(m_duckCheck, &QCheckBox::toggled, &s, &AppSettings::setDuckMusic);
+        connect(m_voiceCheck, &QCheckBox::toggled, this, [this](bool on) {
+            if (on && !m_loading) m_ctx->sound().say(tr("Let's go!"));
+        });
+    }
+    if (platform::isMobile()) {
+        // desktop-only settings: idle screensaver, LAN sync folder, opening the data folder
+        ui->remindersForm->setRowVisible(ui->idleSpin, false);
+        ui->dataForm->setRowVisible(ui->syncRow, false);
+        ui->dataForm->setRowVisible(ui->folderRow, false);
+    }
     connect(ui->volumeSlider, &QSlider::sliderReleased, this, [this] {
         m_ctx->settings().setVolume(ui->volumeSlider->value() / 100.0);
         m_ctx->sound().play(QStringLiteral("trophy"));
@@ -540,7 +684,7 @@ SettingsPage::SettingsPage(AppContext *ctx, QWidget *parent) : QWidget(parent), 
     });
     connect(ui->openDataButton, &QPushButton::clicked, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_ctx->dataDir())); });
     connect(ui->templateButton, &QPushButton::clicked, this, [this] {
-        const QString path = QFileDialog::getSaveFileName(this, tr("Save exercise pack template"), QStringLiteral("my-exercises.json"), tr("JSON (*.json)"));
+        const QString path = files::saveTarget(this, tr("Save exercise pack template"), QStringLiteral("my-exercises.json"), tr("JSON (*.json)"));
         if (path.isEmpty()) return;
         Exercise e;
         e.slug = QStringLiteral("kettlebell_swing");
@@ -555,10 +699,12 @@ SettingsPage::SettingsPage(AppContext *ctx, QWidget *parent) : QWidget(parent), 
         e.poseId = QStringLiteral("romanian_deadlift");
         e.description = QStringLiteral("Hinge and snap the hips; the bell floats to chest height.");
         QString err;
-        emit m_ctx->toast(ExerciseCatalog::savePluginFile(path, {e}, &err) ? tr("Template saved — edit it and import it back.") : err);
+        const bool ok = ExerciseCatalog::savePluginFile(path, {e}, &err);
+        emit m_ctx->toast(ok ? tr("Template saved — edit it and import it back.") : err);
+        if (ok) files::deliver(path, QStringLiteral("application/json"), tr("Momentum exercise pack"));
     });
     connect(ui->importExercisesButton, &QPushButton::clicked, this, [this] {
-        const QString path = QFileDialog::getOpenFileName(this, tr("Import exercises"), QString(), tr("JSON (*.json)"));
+        const QString path = files::openSource(this, tr("Import exercises"), tr("JSON (*.json)"));
         if (path.isEmpty()) return;
         QStringList errors;
         const QVector<Exercise> list = ExerciseCatalog::loadPluginFile(path, &errors);
@@ -594,6 +740,8 @@ void SettingsPage::load()
     ui->restSpin->setValue(s.restSeconds());
     ui->previewAvatarCheck->setChecked(s.previewUsesAvatar());
     ui->soundCheck->setChecked(s.sound());
+    if (m_voiceCheck) m_voiceCheck->setChecked(s.coachVoice());
+    if (m_duckCheck) m_duckCheck->setChecked(s.duckMusic());
     ui->soundCheck->setEnabled(SoundService::available());
     ui->volumeSlider->setValue(int(s.volume() * 100));
     ui->remindersCheck->setChecked(s.reminders());

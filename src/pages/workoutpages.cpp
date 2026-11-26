@@ -828,6 +828,15 @@ LivePage::LivePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
             setReps(m_repCount + 1);
             m_ctx->sound().play(QStringLiteral("click"));
             platform::vibrate(15);
+            // coach voice counts down the last reps of the target
+            const ActiveWorkout &w = m_ctx->workouts().current();
+            if (w.isValid() && !w.plan.isEmpty()) {
+                const int target = w.plan[qBound(0, w.currentItem, int(w.plan.size()) - 1)].reps;
+                const int left = target - m_repCount;
+                if (left == 3) m_ctx->sound().say(tr("Three more"));
+                else if (left == 1) m_ctx->sound().say(tr("Last one"));
+                else if (left == 0) m_ctx->sound().say(tr("Done. Log the set"));
+            }
         }
     });
     connect(m_holdButton, &QPushButton::clicked, this, [this] {
@@ -849,6 +858,15 @@ LivePage::LivePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     connect(m_rest, &RestTimerRing::finished, this, [this] {
         m_ctx->sound().play(QStringLiteral("go"));
         platform::vibrate(140);   // rest over: feel it with the phone in a pocket
+        {
+            const ActiveWorkout &w = m_ctx->workouts().current();
+            if (w.isValid() && !w.plan.isEmpty()) {
+                const PlanItem &p = w.plan[qBound(0, w.currentItem, int(w.plan.size()) - 1)];
+                const auto &ex = m_ctx->snapshot().exById;
+                m_ctx->sound().say(ex.contains(p.exerciseId) ? tr("Go! %1, %2 reps").arg(ex.value(p.exerciseId).name).arg(p.reps)
+                                                             : tr("Go!"));
+            }
+        }
         m_restPanel->hide();
         m_setPanel->show();
         m_complete->setFocus();
@@ -963,6 +981,7 @@ void LivePage::completeSet()
     s.completedAt = QDateTime::currentDateTime();
     m_ctx->workouts().logSet(s);
     m_ctx->sound().play(QStringLiteral("rest"));
+    m_ctx->sound().say(tr("Nice set. Rest"));
     const bool exerciseDone = setsDoneFor(i) >= p.sets;
     if (exerciseDone && i < w.plan.size() - 1) m_ctx->workouts().setCurrentItem(i + 1);
     loadCurrent();
@@ -972,6 +991,7 @@ void LivePage::completeSet()
     }();
     if (allDone) {
         m_hint->setText(tr("Plan complete! Finish to collect your XP — or keep going."));
+        m_ctx->sound().say(tr("Plan complete. Great work!"));
         m_finish->setProperty("kind", "primary");
         m_finish->style()->unpolish(m_finish);
         m_finish->style()->polish(m_finish);

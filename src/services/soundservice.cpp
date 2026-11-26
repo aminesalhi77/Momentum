@@ -11,6 +11,10 @@
 #ifdef MOMENTUM_HAVE_MULTIMEDIA
 #include <QSoundEffect>
 #endif
+#ifdef MOMENTUM_HAVE_SPEECH
+#include <QTextToSpeech>
+#endif
+#include "platform.h"
 
 namespace mom {
 
@@ -98,6 +102,40 @@ QString SoundService::ensureFile(const QString &name)
         f.write(synth(notes, total + 0.05));
     }
     return path;
+}
+
+bool SoundService::voiceAvailable()
+{
+#ifdef MOMENTUM_HAVE_SPEECH
+    return true;
+#else
+    return false;
+#endif
+}
+
+void SoundService::setVoiceLocale(const QString &lang) { m_lang = lang; }
+
+void SoundService::say(const QString &text)
+{
+    if (!m_enabled || !m_voice || text.isEmpty()) return;
+#ifdef MOMENTUM_HAVE_SPEECH
+    auto *tts = qobject_cast<QTextToSpeech *>(m_tts);
+    if (!tts) {
+        tts = new QTextToSpeech(this);
+        m_tts = tts;
+        connect(tts, &QTextToSpeech::stateChanged, this, [this](QTextToSpeech::State st) {
+            if (st != QTextToSpeech::Speaking) platform::duckOtherAudio(false);
+        });
+    }
+    if (!m_lang.isEmpty()) tts->setLocale(QLocale(m_lang));
+    tts->setVolume(m_volume);
+    tts->setRate(0.05);
+    if (m_duck) platform::duckOtherAudio(true);
+    tts->stop();
+    tts->say(text);
+#else
+    Q_UNUSED(text);
+#endif
 }
 
 void SoundService::play(const QString &name)

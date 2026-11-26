@@ -26,7 +26,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
     # Qt 6.4 is the floor (Ubuntu 24.04 ships 6.4.2); 6.6+ recommended.
     find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Sql Svg Network Concurrent LinguistTools)
-    find_package(Qt6 6.4 OPTIONAL_COMPONENTS Charts Multimedia Test)
+    find_package(Qt6 6.4 OPTIONAL_COMPONENTS Charts Multimedia Test TextToSpeech)
 
     # ---------------------------------------------------------------- libsodium (pinned >= 1.0.18)
     set(MOMENTUM_HAVE_SODIUM OFF)
@@ -157,6 +157,10 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         target_link_libraries(momentum_services PRIVATE ${SODIUM_TARGET})
         target_compile_definitions(momentum_services PRIVATE MOMENTUM_HAVE_SODIUM)
     endif()
+    if(TARGET Qt6::TextToSpeech)
+        target_link_libraries(momentum_services PRIVATE Qt6::TextToSpeech)
+        target_compile_definitions(momentum_services PRIVATE MOMENTUM_HAVE_SPEECH)
+    endif()
     if(TARGET Qt6::Multimedia)
         target_link_libraries(momentum_services PRIVATE Qt6::Multimedia)
         target_compile_definitions(momentum_services PRIVATE MOMENTUM_HAVE_MULTIMEDIA)
@@ -195,6 +199,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         src/pages/workoutpages.h        src/pages/workoutpages.cpp
         src/pages/rankpages.h           src/pages/rankpages.cpp
         src/pages/profilepage.h         src/pages/profilepage.cpp
+        src/services/filebridge.h       src/services/filebridge.cpp
         ${MOMENTUM_UI})
     target_include_directories(momentum_app PUBLIC src/app src/pages)
     target_link_libraries(momentum_app PUBLIC momentum_services momentum_widgets Qt6::Widgets Qt6::Svg)

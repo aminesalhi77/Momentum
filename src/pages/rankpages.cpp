@@ -1,5 +1,7 @@
 // src/pages/rankpages.cpp
 #include "rankpages.h"
+#include "filebridge.h"
+#include "platform.h"
 #include "fx.h"
 #include "ui_leaderboard.h"
 #include "ui_trophyroom.h"
@@ -360,10 +362,24 @@ LeaderboardPage::LeaderboardPage(AppContext *ctx, QWidget *parent) : QWidget(par
     ui->themAvatar->setInteractive(false);
     connect(ui->syncButton, &QPushButton::clicked, this, &LeaderboardPage::sync);
     connect(ui->shareButton, &QPushButton::clicked, this, [this] {
+        if (platform::isMobile()) {   // phones: send the card through the share sheet
+            const QString path = files::saveTarget(this, tr("Rank card"), m_ctx->card().syncId + QStringLiteral(".momentum-card.json"), QString());
+            QString err;
+            if (LocalFileSyncBackend::writeCard(path, m_ctx->card(), &err)) files::deliver(path, QStringLiteral("application/json"), tr("My Momentum rank card"));
+            else emit m_ctx->toast(err);
+            return;
+        }
         m_ctx->sync().publish(m_ctx->card()).then(this, [this](bool ok) {
             emit m_ctx->toast(ok ? tr("Rank card published to the sync folder.") : tr("Could not write to the sync folder."));
         });
     });
+    if (platform::isMobile()) {
+        // a shared folder means nothing on a phone: friends swap rank cards instead (online friends
+        // replace this once cloud accounts exist)
+        ui->syncButton->hide();
+        ui->shareButton->setText(tr("Send my rank card"));
+        ui->addFileButton->setText(tr("Add a friend's card"));
+    }
     connect(ui->addFileButton, &QPushButton::clicked, this, &LeaderboardPage::addFromFile);
     connect(ui->board, &QTableWidget::currentCellChanged, this, [this](int row) { showRow(row); });
     connect(ui->removeButton, &QPushButton::clicked, this, [this] {
@@ -387,8 +403,11 @@ void LeaderboardPage::changeEvent(QEvent *e)
 void LeaderboardPage::showEvent(QShowEvent *e)
 {
     QWidget::showEvent(e);
-    ui->syncFolderLabel->setText(tr("Sync folder: %1 — share it over LAN or a cloud drive to compete with friends.")
-                                     .arg(m_ctx->sync().backend() ? m_ctx->sync().backend()->location() : tr("none")));
+    if (platform::isMobile())
+        ui->syncFolderLabel->setText(tr("Send your rank card to friends and add theirs to compete. Online friends arrive with cloud accounts."));
+    else
+        ui->syncFolderLabel->setText(tr("Sync folder: %1 — share it over LAN or a cloud drive to compete with friends.")
+                                         .arg(m_ctx->sync().backend() ? m_ctx->sync().backend()->location() : tr("none")));
     reload();
 }
 
@@ -454,7 +473,10 @@ void LeaderboardPage::reload()
             eo.particles = false;
             eo.showNumeral = false;
             auto *league = new QTableWidgetItem(QIcon(art::emblemPixmap(r.league, 36, eo, devicePixelRatioF())), Leagues::at(r.league).name());
-            auto *name = new QTableWidgetItem(r.you ? tr("%1 (you)").arg(r.name) : r.local ? tr("%1 · this PC").arg(r.name) : r.name);
+            QString nameText = r.you ? tr("%1 (you)").arg(r.name) : r.local ? tr("%1 · this device").arg(r.name) : r.name;
+            if (adaptive::compact())   // phone: one card-like row: name, then league and streak
+                nameText += QLatin1Char('\n') + tr("%1 · %2 d streak").arg(Leagues::at(r.league).name()).arg(r.streak);
+            auto *name = new QTableWidgetItem(nameText);
             if (r.you) { QFont f = name->font(); f.setBold(true); name->setFont(f); name->setForeground(tok().accent); }
             auto *xp = new QTableWidgetItem(loc.toString(r.xp));
             xp->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -470,7 +492,15 @@ void LeaderboardPage::reload()
             ui->board->setItem(i, 3, xp);
             ui->board->setItem(i, 4, streak);
             ui->board->setItem(i, 5, vs);
+            if (adaptive::compact()) league->setText(QString());
         }
+        const bool phone = adaptive::compact();
+        ui->board->setColumnHidden(4, phone);
+        ui->board->setColumnHidden(5, phone);
+        ui->board->horizontalHeader()->setVisible(!phone);
+        ui->board->setShowGrid(!phone);
+        ui->board->verticalHeader()->setDefaultSectionSize(phone ? 64 : 48);
+        ui->board->setWordWrap(true);
         ui->board->setCurrentCell(m_rows.size() > 1 ? (youRow == 0 ? 1 : youRow - 1) : youRow, 2);
         showRow(ui->board->currentRow());
     });
@@ -542,7 +572,7 @@ void LeaderboardPage::sync()
 
 void LeaderboardPage::addFromFile()
 {
-    const QString path = QFileDialog::getOpenFileName(this, tr("Add friend"), QString(), tr("Momentum rank card (*.momentum-card.json *.json)"));
+    const QString path = files::openSource(this, tr("Add friend"), tr("Momentum rank card (*.momentum-card.json *.json)"));
     if (path.isEmpty()) return;
     RankCardData c;
     QString err;

@@ -11,6 +11,7 @@
 #include "workoutpages.h"
 #include "logo.h"
 #include "mainwindow.h"
+#include "platform.h"
 #include "fx.h"
 #include "trainingwidgets.h"
 #include "overlays.h"
@@ -191,8 +192,17 @@ int main(int argc, char *argv[])
                 window->showMaximized();
             }
         };
-        if (cli.isSet(demo) || tour) ctx.db().run([](Database &db) { return seedDemoProfile(db); }).then(&app, [proceed](int) { proceed(); });
-        else proceed();
+        if (cli.isSet(demo) || tour) {
+            ctx.db().run([](Database &db) { return seedDemoProfile(db); }).then(&app, [proceed](int) { proceed(); });
+        } else {
+            // No login screen at launch: open the last profile (or create a local one on first run).
+            // Accounts and passwords are optional and live in Profile → Account.
+            ctx.accounts().startupProfile(ctx.settings().lastUser(), platform::isMobile())
+                .then(&app, [proceed, window](const std::optional<Profile> &p) {
+                    if (p) window->openProfile(*p);
+                    proceed();
+                });
+        }
     });
     const int rc = app.exec();
     delete window;

@@ -8,6 +8,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.net.Uri;
+import android.view.accessibility.AccessibilityManager;
+
+import java.io.File;
 import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -68,6 +75,61 @@ public class MomentumPlatform {
         if (c.getTimeInMillis() <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1);
         // inexact: no exact-alarm permission needed, the OS batches it within a few minutes
         am.setInexactRepeating(AlarmManager.RTC_WAKEUP, c.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
+    }
+
+    // ---- share sheet: files live in cache/share and are served by MomentumFileProvider
+    public static void shareFile(Context ctx, String path, String mime, String title) {
+        try {
+            File src = new File(path);
+            File dir = new File(ctx.getCacheDir(), "share");
+            dir.mkdirs();
+            File f = new File(dir, src.getName());
+            if (!src.getCanonicalPath().equals(f.getCanonicalPath())) {   // provider serves cache/share only
+                java.nio.file.Files.copy(src.toPath(), f.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+            Uri uri = Uri.parse("content://" + ctx.getPackageName() + ".files/" + Uri.encode(f.getName()));
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType(mime);
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.putExtra(Intent.EXTRA_SUBJECT, title);
+            if (mime.startsWith("text/")) send.putExtra(Intent.EXTRA_TEXT, title);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent chooser = Intent.createChooser(send, title);
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (!(ctx instanceof Activity)) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(chooser);
+        } catch (Exception ignored) { }
+    }
+
+    // ---- coach voice / cues: lower other apps' music briefly instead of pausing it
+    static AudioFocusRequest focus;
+
+    public static void duckOtherAudio(Context ctx, boolean on) {
+        try {
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            if (on) {
+                if (focus == null) {
+                    focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                            .setAudioAttributes(new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                            .build();
+                }
+                am.requestAudioFocus(focus);
+            } else if (focus != null) {
+                am.abandonAudioFocusRequest(focus);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    public static float fontScale(Context ctx) {
+        return ctx.getResources().getConfiguration().fontScale;
+    }
+
+    public static boolean screenReaderOn(Context ctx) {
+        AccessibilityManager am = (AccessibilityManager) ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        return am != null && am.isEnabled() && am.isTouchExplorationEnabled();
     }
 
     public static void markTrainedToday(Context ctx) {
