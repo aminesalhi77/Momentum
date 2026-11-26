@@ -4,3 +4,4 @@ build-*/
 *.apk
 *.jks
 .DS_Store
+__pycache__/

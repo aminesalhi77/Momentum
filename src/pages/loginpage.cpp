@@ -33,7 +33,7 @@ LoginPage::LoginPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(
     adaptive::stackOnPhone(ui->rootLayout);
     adaptive::desktopOnly(ui->tagline);
     adaptive::desktopOnly(ui->subtitle);
-    ui->securityLabel->setText(tr("Passwords are hashed with %1 and never leave this computer.").arg(PasswordHasher::backendName()));
+    ui->securityLabel->setText(tr("Your profiles and passwords stay on this device."));
     connect(ui->signInButton, &QPushButton::clicked, this, &LoginPage::trySignIn);
     connect(ui->passwordEdit, &QLineEdit::returnPressed, this, &LoginPage::trySignIn);
     connect(ui->createButton, &QPushButton::clicked, this, &LoginPage::startOnboarding);
@@ -176,7 +176,7 @@ OnboardingWizard::OnboardingWizard(AppContext *ctx, QWidget *parent) : QWizard(p
     // 2 — account
     auto *account = new ValidatedPage(this);
     account->setTitle(tr("Your account"));
-    account->setSubTitle(tr("Profiles are local to this computer. Passwords are hashed with %1.").arg(PasswordHasher::backendName()));
+    account->setSubTitle(tr("Profiles are stored on this device. A password is optional."));
     auto *af = new QFormLayout(account);
     m_user = new QLineEdit(account);
     m_user->setPlaceholderText(tr("3–24 letters, digits, . _ -"));

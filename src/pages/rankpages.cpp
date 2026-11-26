@@ -501,6 +501,11 @@ void LeaderboardPage::reload()
         ui->board->setShowGrid(!phone);
         ui->board->verticalHeader()->setDefaultSectionSize(phone ? 64 : 48);
         ui->board->setWordWrap(true);
+        auto *hh = ui->board->horizontalHeader();
+        hh->setSectionResizeMode(0, phone ? QHeaderView::Fixed : QHeaderView::Interactive);
+        if (phone) ui->board->setColumnWidth(0, 34);
+        hh->setSectionResizeMode(3, phone ? QHeaderView::ResizeToContents : QHeaderView::Interactive);
+        ui->board->resizeColumnToContents(1);
         ui->board->setCurrentCell(m_rows.size() > 1 ? (youRow == 0 ? 1 : youRow - 1) : youRow, 2);
         showRow(ui->board->currentRow());
     });

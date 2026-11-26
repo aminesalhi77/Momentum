@@ -82,6 +82,7 @@ public:
     SoundService &sound() { return *m_sound; }
 
     QFuture<bool> open(const QString &dbPath);
+    QString backupBeforeUpgrade(const QString &dbPath);   // path of the copy, or empty
     QString dataDir() const;
 
     int profileId() const { return m_snapshot.valid ? m_snapshot.profile.id : m_profileId; }

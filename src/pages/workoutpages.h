@@ -76,7 +76,7 @@ private:
     void rebuild();
     AppContext *m_ctx;
     QLineEdit *m_search;
-    QComboBox *m_category;
+    quint32 m_muscleFilter = 0;          // 0 = every muscle group
     QString m_mode = QStringLiteral("all");
     QGridLayout *m_grid;
     QWidget *m_container;
@@ -108,6 +108,7 @@ public:
     void prepare(TrainingMode mode);
     void addExercise(const Exercise &e);
     void applyProgramDay(const ProgramDay &day);     // fills the plan with a program day's sets/reps
+    void startNow();                                 // starts the current plan (quick start)
 signals:
     void startRequested(const mom::ActiveWorkout &w);
 private:
@@ -168,6 +169,24 @@ private:
 
 // ---------------------------------------------------------------- summary
 
+// XP breakdown as chips that pop in one after another: "2,160 pts", "Streak ×1.16" …
+class XpChipRow : public QWidget {
+    Q_OBJECT
+public:
+    struct Chip { QString text; bool accent; };
+    explicit XpChipRow(QWidget *parent = nullptr);
+    void setChips(const QVector<Chip> &chips);
+    bool hasHeightForWidth() const override { return true; }
+    int heightForWidth(int w) const override;
+    QSize sizeHint() const override { return {360, heightForWidth(360)}; }
+protected:
+    void paintEvent(QPaintEvent *) override;
+private:
+    QVector<QRectF> layoutChips(double width) const;
+    QVector<Chip> m_chips;
+    double m_t = 1.0;
+};
+
 class SummaryPage : public QWidget {
     Q_OBJECT
 public:
@@ -178,7 +197,8 @@ signals:
     void exportRankCard();
 private:
     AppContext *m_ctx;
-    QLabel *m_xp, *m_breakdown, *m_stats, *m_cooldown, *m_leagueLabel;
+    QLabel *m_xp, *m_stats, *m_cooldown, *m_leagueLabel;
+    XpChipRow *m_breakdown;
     QWidget *m_questBox;
     QVBoxLayout *m_questLayout;
     XpBar *m_bar;

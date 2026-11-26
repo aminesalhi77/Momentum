@@ -5,6 +5,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  # Qt 6.10 supports Android 9 (API 28) to 16 (API 36) and handles edge-to-edge safe areas.
+  QT_VERSION: 6.10.1
+  ANDROID_API: 36
+  BUILD_TOOLS: 36.0.0
+  NDK_VERSION: 27.2.12479018
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,60 +26,50 @@ jobs:
 
       - name: Install system dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build cmake git wget unzip xz-utils zip
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build
 
-      - name: Install Android SDK command-line tools
+      - name: Install Android command-line tools
         run: |
           mkdir -p $HOME/android-sdk/cmdline-tools
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O $HOME/android-sdk/cmdline-tools/tools.zip
           unzip -q $HOME/android-sdk/cmdline-tools/tools.zip -d $HOME/android-sdk/cmdline-tools
           mv $HOME/android-sdk/cmdline-tools/cmdline-tools $HOME/android-sdk/cmdline-tools/latest
-
-      - name: Set Android SDK environment
-        run: |
           echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
           echo "$HOME/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
 
       - name: Install Android SDK components
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          sdkmanager "ndk;27.0.12077973"
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platform-tools" "platforms;android-${ANDROID_API}" "build-tools;${BUILD_TOOLS}"
+          sdkmanager "ndk;${NDK_VERSION}"
+          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/${NDK_VERSION}" >> $GITHUB_ENV
 
-      - name: Set NDK environment
-        run: |
-          echo "ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
+      - name: Install aqtinstall
+        run: pip install aqtinstall
 
-      - name: Install Python and aqtinstall
+      - name: Install Qt for Android (target) with the optional modules
+        # charts: progress charts · multimedia: sound cues · speech: coach voice
         run: |
-          pip install aqtinstall
-
-      - name: Install Qt for Android (target)
-        run: |
-          python -m aqt install-qt linux android 6.5.3 android_arm64_v8a --outputdir $HOME/Qt
+          python -m aqt install-qt linux android ${QT_VERSION} android_arm64_v8a \
+            -m qtcharts qtmultimedia qtspeech --outputdir $HOME/Qt
 
       - name: Install Qt for desktop (host tools)
         run: |
-          python -m aqt install-qt linux desktop 6.5.3 gcc_64 --outputdir $HOME/Qt
+          python -m aqt install-qt linux desktop ${QT_VERSION} linux_gcc_64 --outputdir $HOME/Qt \
+            || python -m aqt install-qt linux desktop ${QT_VERSION} gcc_64 --outputdir $HOME/Qt
 
       - name: Set Qt paths
         run: |
-          echo "QT_ANDROID=$HOME/Qt/6.5.3/android_arm64_v8a" >> $GITHUB_ENV
-          echo "QT_HOST_PATH=$HOME/Qt/6.5.3/gcc_64" >> $GITHUB_ENV
+          echo "QT_ANDROID=$HOME/Qt/${QT_VERSION}/android_arm64_v8a" >> $GITHUB_ENV
+          HOST=$(ls -d $HOME/Qt/${QT_VERSION}/gcc_64 $HOME/Qt/${QT_VERSION}/linux_gcc_64 2>/dev/null | head -1)
+          echo "QT_HOST_PATH=$HOST" >> $GITHUB_ENV
 
       - name: Diagnose Qt installation
         run: |
-          echo "QT_ANDROID=$QT_ANDROID"
-          echo "QT_HOST_PATH=$QT_HOST_PATH"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          echo "ANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
-          echo "--- Qt Android toolchain search ---"
-          find "$QT_ANDROID" -name "qt.toolchain.cmake" 2>/dev/null || echo "qt.toolchain.cmake NOT found"
-          echo "--- Qt Android cmake dir ---"
-          ls "$QT_ANDROID/lib/cmake/Qt6/" 2>/dev/null || echo "No Qt6 cmake directory at expected path"
-          echo "--- Qt host tools ---"
-          ls "$QT_HOST_PATH/bin/uic" "$QT_HOST_PATH/bin/rcc" "$QT_HOST_PATH/bin/moc" 2>/dev/null || echo "Host tools (uic/rcc/moc) not found"
+          echo "QT_ANDROID=$QT_ANDROID  QT_HOST_PATH=$QT_HOST_PATH"
+          find "$QT_ANDROID" -name "qt.toolchain.cmake" | head -1 || echo "qt.toolchain.cmake NOT found"
+          ls "$QT_ANDROID/lib/cmake" | grep -E "Charts|Multimedia|TextToSpeech" || echo "optional modules missing"
 
       - name: Configure CMake for Android
         run: |
@@ -82,63 +79,69 @@ jobs:
             -DANDROID_SDK_ROOT="$ANDROID_SDK_ROOT" \
             -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
             -DCMAKE_MAKE_PROGRAM=ninja \
+            -DMOMENTUM_VERSION_CODE=${{ github.run_number }} \
             -DMOMENTUM_BUILD_TESTS=OFF -DMOMENTUM_BUILD_TOOLS=OFF -DMOMENTUM_USE_SODIUM=OFF
 
       - name: Build momentum target
-        run: |
-          cmake --build build-android --target momentum -v
+        run: cmake --build build-android --target momentum
 
       - name: Validate AndroidManifest.xml
         run: |
           python3 -c "import xml.etree.ElementTree; xml.etree.ElementTree.parse('android/AndroidManifest.xml'); print('AndroidManifest.xml is valid XML')"
 
-      - name: Install APK via androiddeployqt
+      - name: Prepare signing (optional)
+        # Add these repository secrets to get a release-signed APK/AAB for Google Play:
+        #   ANDROID_KEYSTORE_BASE64  (base64 of your .jks)   ANDROID_KEY_ALIAS
+        #   ANDROID_KEYSTORE_PASSWORD                         ANDROID_KEY_PASSWORD
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          QT_ANDROID=$HOME/Qt/6.5.3/android_arm64_v8a
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > $RUNNER_TEMP/release.jks
+            echo "SIGN_ARGS=--release --sign $RUNNER_TEMP/release.jks ${{ secrets.ANDROID_KEY_ALIAS }} --storepass ${{ secrets.ANDROID_KEYSTORE_PASSWORD }} --keypass ${{ secrets.ANDROID_KEY_PASSWORD }}" >> $GITHUB_ENV
+            echo "Release signing enabled"
+          else
+            echo "No keystore secret: APK is debug-signed (fine for installing on your phone)"
+          fi
 
+      - name: Package APK and AAB with androiddeployqt
+        run: |
           SETTINGS=$(find build-android -type f -name '*deployment-settings*.json' -print -quit)
-          if [ -z "$SETTINGS" ]; then
-            echo "Deployment settings JSON was not generated."
-            find build-android -type f -name '*.json' -print
-            exit 1
-          fi
-          echo "Using deployment settings: $SETTINGS"
-
-          ANDROIDDEPLOYQT=$(find "$QT_ANDROID" "$QT_HOST_PATH" -type f -name androiddeployqt -print -quit)
-          if [ -z "$ANDROIDDEPLOYQT" ]; then
-            echo "androiddeployqt was not found."
-            exit 1
-          fi
-          echo "Using androiddeployqt: $ANDROIDDEPLOYQT"
+          [ -z "$SETTINGS" ] && { echo "Deployment settings JSON was not generated."; exit 1; }
+          ANDROIDDEPLOYQT=$(find "$QT_HOST_PATH" "$QT_ANDROID" -type f -name androiddeployqt -print -quit)
+          [ -z "$ANDROIDDEPLOYQT" ] && { echo "androiddeployqt was not found."; exit 1; }
 
           cmake --install build-android --prefix build-android/install
-
           mkdir -p build-android/install/libs/arm64-v8a
-          cp build-android/install/lib/libMomentum_arm64-v8a.so \
-             build-android/install/libs/arm64-v8a/libMomentum_arm64-v8a.so
+          cp build-android/install/lib/libMomentum_arm64-v8a.so build-android/install/libs/arm64-v8a/ 2>/dev/null \
+            || cp $(find build-android -name 'libMomentum_arm64-v8a.so' -print -quit) build-android/install/libs/arm64-v8a/
 
-          "$ANDROIDDEPLOYQT" \
-            --input "$SETTINGS" \
-            --output build-android/install \
-            --apk \
-            --jdk "$JAVA_HOME" \
-            --android-sdk "$ANDROID_SDK_ROOT" \
-            --android-ndk "$ANDROID_NDK_ROOT" \
-            --verbose
+          COMMON="--input $SETTINGS --output build-android/install --jdk $JAVA_HOME --android-platform android-${ANDROID_API}"
+          "$ANDROIDDEPLOYQT" $COMMON --apk build-android/Momentum.apk $SIGN_ARGS
+          # Google Play wants a release-signed Android App Bundle (.aab)
+          [ -n "$SIGN_ARGS" ] && "$ANDROIDDEPLOYQT" $COMMON --aab $SIGN_ARGS || echo "AAB packaging failed (APK is still available)"
 
-      - name: Find APK artifact
-        id: find_apk
+      - name: Collect artifacts
+        id: find
         run: |
-          APK_PATH=$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -type f -name '*.apk' 2>/dev/null | head -1)
-          if [ -z "$APK_PATH" ]; then
-            echo "No APK found!"
-            exit 1
-          fi
-          echo "APK_PATH=$APK_PATH" >> $GITHUB_OUTPUT
-          echo "Found APK: $APK_PATH"
+          mkdir -p out
+          APK=$(find build-android -type f -name '*.apk' | grep -v unsigned | head -1)
+          [ -z "$APK" ] && APK=$(find build-android -type f -name '*.apk' | head -1)
+          [ -z "$APK" ] && { echo "No APK found!"; exit 1; }
+          cp "$APK" out/Momentum-${{ github.run_number }}.apk
+          AAB=$(find build-android -type f -name '*.aab' | head -1)
+          [ -n "$AAB" ] && cp "$AAB" out/Momentum-${{ github.run_number }}.aab || true
+          ls -la out
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Momentum-android-arm64
-          path: ${{ steps.find_apk.outputs.APK_PATH }}
+          path: out/*.apk
+
+      - name: Upload AAB (Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Momentum-play-bundle
+          path: out/*.aab
+          if-no-files-found: ignore

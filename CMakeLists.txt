@@ -22,6 +22,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
     option(MOMENTUM_BUILD_TESTS "Build Qt Test unit tests" ON)
     option(MOMENTUM_BUILD_TOOLS "Build the asset gallery tool" ON)
+    # Play needs a higher versionCode for every upload; CI passes its run number.
+    set(MOMENTUM_VERSION_CODE 1 CACHE STRING "Android versionCode")
     option(MOMENTUM_USE_SODIUM  "Hash passwords with libsodium Argon2id (falls back to PBKDF2)" ON)
 
     # Qt 6.4 is the floor (Ubuntu 24.04 ships 6.4.2); 6.6+ recommended.
@@ -142,6 +144,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
     # ---------------------------------------------------------------- services (DB worker, accounts, ranking, sync)
     add_library(momentum_services STATIC
         src/services/platform.h        src/services/platform.cpp
+        src/services/crashguard.h      src/services/crashguard.cpp
         src/services/snapshot.h
         src/services/dbexecutor.h       src/services/dbexecutor.cpp
         src/services/passwordhasher.h   src/services/passwordhasher.cpp
@@ -222,9 +225,11 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
             QT_ANDROID_PACKAGE_NAME "app.momentum.fitness"
             QT_ANDROID_APP_NAME "Momentum"
             QT_ANDROID_VERSION_NAME "${PROJECT_VERSION}"
-            QT_ANDROID_VERSION_CODE 1
+            QT_ANDROID_VERSION_CODE ${MOMENTUM_VERSION_CODE}
             QT_ANDROID_MIN_SDK_VERSION 28
-            QT_ANDROID_TARGET_SDK_VERSION 34)
+            # Google Play: new apps and updates must target Android 16 (API 36) from 31 Aug 2026
+            QT_ANDROID_TARGET_SDK_VERSION 36
+            QT_ANDROID_COMPILE_SDK_VERSION 36)
     endif()
     target_compile_options(momentum PRIVATE ${MOMENTUM_WARNINGS})
     set_target_properties(momentum PROPERTIES OUTPUT_NAME Momentum)

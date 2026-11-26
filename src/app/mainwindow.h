@@ -41,6 +41,8 @@ class MainWindow : public QMainWindow {
 public:
     // Opens a profile without the login screen (app start, profile switcher).
     void openProfile(const mom::Profile &p) { onSignedIn(p); }
+    // If the previous run crashed, asks whether to send the report (share sheet / saved file).
+    void offerCrashReport();
     enum Page { Login = 0, Dashboard, Builder, Live, Summary, Library, Ladder, Trophies, Leaderboard, Profile, Settings, PageCount };
     explicit MainWindow(AppContext *ctx, QWidget *parent = nullptr);
     void go(Page p);
@@ -58,6 +60,7 @@ private:
     void buildSidebar(QFrame *bar);
     void buildBottomBar(QFrame *bar);   // phone navigation (compact mode)
     void setCompactMode(bool on);
+    void applySafeArea();
     void updateSidebar();
     void onSignedIn(const mom::Profile &p);
     void onSessionFinished(const SessionResult &r);

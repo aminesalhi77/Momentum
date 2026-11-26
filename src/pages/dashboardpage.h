@@ -7,6 +7,8 @@
 #include <QWidget>
 #include <memory>
 
+class QLabel;
+
 namespace Ui { class DashboardPage; }
 
 namespace mom {
@@ -26,6 +28,8 @@ signals:
     void exportRankCard();
     void startProgramDay(const QString &programKey, int dayIndex);
     void chooseProgram();
+    void quickStart();          // one tap: resume, today's program day, or repeat the last workout
+    void startRecovery();       // rest day: short mobility routine that keeps the streak alive
 protected:
     void changeEvent(QEvent *e) override;
     void showEvent(QShowEvent *e) override;
@@ -36,6 +40,9 @@ private:
     std::unique_ptr<Ui::DashboardPage> ui;
     int m_shownLeague = -1;
     qint64 m_shownXp = -1;
+    QWidget *m_quick = nullptr;   // RippleButton
+    QWidget *m_restCard = nullptr;
+    QLabel *m_quickHint = nullptr;
 };
 
 } // namespace mom

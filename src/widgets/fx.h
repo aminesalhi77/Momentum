@@ -148,6 +148,9 @@ bool compact();
 void setCompact(bool on);
 // Marks a horizontal layout that should become vertical in compact mode.
 inline QBoxLayout *stackOnPhone(QBoxLayout *l) { l->setProperty("adaptive", true); return l; }
+// TalkBack / screen readers: gives every button without a spoken name one (its text, or its
+// tooltip when the text is only a symbol such as "+", "−" or "✕").
+void labelForScreenReaders(QWidget *root);
 // Hides w in compact mode (desktop-only decoration).
 inline void desktopOnly(QWidget *w) { w->setProperty("desktopOnly", true); }
 // Applies the current mode to every layout and widget under root (pages, dialogs).

@@ -22,6 +22,7 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QButtonGroup>
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
@@ -135,7 +136,7 @@ ExerciseCard::ExerciseCard(const Exercise &e, QWidget *parent) : QWidget(parent)
 {
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
-    setMinimumSize(200, 240);
+    setMinimumSize(adaptive::compact() ? 140 : 200, adaptive::compact() ? 196 : 240);
     setToolTip(e.description);
     setAccessibleName(e.name);
 }
@@ -186,7 +187,8 @@ void ExerciseCard::paintEvent(QPaintEvent *)
     p.setPen(QPen(m_hover || hasFocus() ? t.accent : t.border, hasFocus() ? 2 : 1));
     p.setBrush(t.surface);
     p.drawPath(clip);
-    const QRectF art(r.left(), r.top(), r.width(), r.height() * 0.62);
+    const bool small = r.width() < 220;     // phone grid: picture, name and muscles only
+    const QRectF art(r.left(), r.top(), r.width(), r.height() * (small ? 0.68 : 0.62));
     p.save();
     p.setClipPath(clip);
     p.fillRect(art, Qt::white);
@@ -201,12 +203,22 @@ void ExerciseCard::paintEvent(QPaintEvent *)
     }
     p.restore();
     QFont f = font();
-    f.setPixelSize(Theme::instance().px(15));
+    f.setPixelSize(Theme::instance().px(small ? 14 : 15));
     f.setBold(true);
     p.setFont(f);
     p.setPen(t.text);
-    p.drawText(QRectF(r.left() + 14, art.bottom() + 8, r.width() - 28, 22), Qt::AlignLeft | Qt::AlignVCenter,
-               QFontMetrics(f).elidedText(m_ex.name, Qt::ElideRight, int(r.width() - 28)));
+    const double pad = small ? 10 : 14;
+    p.drawText(QRectF(r.left() + pad, art.bottom() + 6, r.width() - 2 * pad, 22), Qt::AlignLeft | Qt::AlignVCenter,
+               QFontMetrics(f).elidedText(m_ex.name, Qt::ElideRight, int(r.width() - 2 * pad)));
+    if (small) {
+        f.setPixelSize(Theme::instance().px(11));
+        f.setBold(false);
+        p.setFont(f);
+        p.setPen(t.textMuted);
+        p.drawText(QRectF(r.left() + pad, art.bottom() + 28, r.width() - 2 * pad, 18), Qt::AlignLeft | Qt::AlignVCenter,
+                   QFontMetrics(f).elidedText(muscleNames(m_ex.primary).join(QStringLiteral(", ")), Qt::ElideRight, int(r.width() - 2 * pad)));
+        return;
+    }
     f.setPixelSize(Theme::instance().px(11));
     f.setBold(true);
     p.setFont(f);
@@ -282,7 +294,9 @@ LibraryPage::LibraryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     adaptive::stackOnPhone(head);
     auto *titles = new QVBoxLayout();
     titles->addWidget(label(tr("Exercise Library"), "h1", this));
-    titles->addWidget(label(tr("Hover a card to watch the movement. Click for the full preview with controls."), "muted", this));
+    titles->addWidget(label(platform::isMobile() ? tr("Tap an exercise to watch the coach and see the details.")
+                                                 : tr("Hover a card to watch the movement. Click for the full preview with controls."),
+                             "muted", this));
     head->addLayout(titles, 1);
     m_search = new QLineEdit(this);
     m_search->setPlaceholderText(tr("Search exercises or muscles…"));
@@ -290,23 +304,51 @@ LibraryPage::LibraryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     m_search->setMinimumWidth(240);
     m_search->setAccessibleName(tr("Search"));
     head->addWidget(m_search);
-    m_category = new QComboBox(this);
-    m_category->addItem(tr("All categories"), -1);
-    for (int c = 0; c <= int(ExerciseCategory::Mobility); ++c) m_category->addItem(categoryName(ExerciseCategory(c)), c);
-    m_category->setToolTip(tr("Filter by category"));
-    head->addWidget(m_category);
     root->addLayout(head);
-    auto *chips = new QHBoxLayout();
+    // filters: one row of chips (where you train + which muscles), scrolls sideways on phones
+    auto *chipHost = new QWidget(this);
+    auto *chips = new QHBoxLayout(chipHost);
+    chips->setContentsMargins(0, 0, 0, 0);
+    auto *modeGroup = new QButtonGroup(this), *muscleGroup = new QButtonGroup(this);
     for (const auto &[key, text] : {std::pair<QString, QString>{"all", tr("All")}, {"gym", tr("Gym")}, {"home", tr("Home")}}) {
-        auto *b = button(text, tr("Show %1 exercises").arg(text.toLower()), this, "chip");
+        auto *b = button(text, tr("Show %1 exercises").arg(text.toLower()), chipHost, "chip");
         b->setCheckable(true);
-        b->setAutoExclusive(true);
         b->setChecked(key == m_mode);
+        modeGroup->addButton(b);
+        b->setProperty("noShrink", true);
+        b->setMinimumWidth(b->sizeHint().width());
         connect(b, &QPushButton::clicked, this, [this, k = key] { m_mode = k; rebuild(); });
         chips->addWidget(b);
     }
+    auto *sep = new QFrame(chipHost);
+    sep->setFrameShape(QFrame::VLine);
+    sep->setFixedWidth(1);
+    chips->addWidget(sep);
+    const QVector<QPair<QString, quint32>> groups{
+        {tr("Any muscle"), 0u}, {tr("Chest"), MChest}, {tr("Back"), MLats | MTraps | MLowerBack | MRearDelt},
+        {tr("Shoulders"), MFrontDelt | MSideDelt | MRearDelt}, {tr("Arms"), MBiceps | MTriceps | MForearms},
+        {tr("Core"), MAbs | MObliques}, {tr("Legs"), MGlutes | MQuads | MHamstrings | MCalves}, {tr("Cardio"), MCardio}};
+    for (const auto &g : groups) {
+        auto *b = button(g.first, tr("Show exercises for: %1").arg(g.first), chipHost, "chip");
+        b->setCheckable(true);
+        b->setChecked(g.second == m_muscleFilter);
+        muscleGroup->addButton(b);
+        b->setProperty("noShrink", true);
+        b->setMinimumWidth(b->sizeHint().width());
+        connect(b, &QPushButton::clicked, this, [this, m = g.second] { m_muscleFilter = m; rebuild(); });
+        chips->addWidget(b);
+    }
     chips->addStretch();
-    root->addLayout(chips);
+    auto *chipScroll = new QScrollArea(this);
+    chipScroll->setWidget(chipHost);
+    chipScroll->setWidgetResizable(true);
+    chipScroll->setFrameShape(QFrame::NoFrame);
+    chipScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    chipScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    chipScroll->setFixedHeight(chipHost->sizeHint().height() + 4);
+    chipScroll->viewport()->setAutoFillBackground(false);
+    chipHost->setAutoFillBackground(false);
+    root->addWidget(chipScroll);
     auto *scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
@@ -317,7 +359,6 @@ LibraryPage::LibraryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     scroll->setWidget(m_container);
     root->addWidget(scroll, 1);
     connect(m_search, &QLineEdit::textChanged, this, &LibraryPage::rebuild);
-    connect(m_category, &QComboBox::currentIndexChanged, this, &LibraryPage::rebuild);
     connect(m_ctx, &AppContext::snapshotChanged, this, [this] {
         if (m_ctx->snapshot().exercises.size() != m_lastCount) rebuild();
     });
@@ -327,13 +368,13 @@ LibraryPage::LibraryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
 void LibraryPage::resizeEvent(QResizeEvent *e)
 {
     QWidget::resizeEvent(e);
-    const int cols = qMax(adaptive::compact() ? 1 : 2, (width() - 64) / 240);
+    const int cols = adaptive::compact() ? 2 : qMax(2, (width() - 64) / 240);
     if (cols != m_cols) rebuild();
 }
 
 void LibraryPage::rebuild()
 {
-    m_cols = qMax(adaptive::compact() ? 1 : 2, (width() - 64) / 240);
+    m_cols = adaptive::compact() ? 2 : qMax(2, (width() - 64) / 240);   // phones: two compact cards per row
     while (QLayoutItem *it = m_grid->takeAt(0)) {
         if (it->widget()) it->widget()->deleteLater();
         delete it;
@@ -342,12 +383,11 @@ void LibraryPage::rebuild()
     if (list.isEmpty()) list = ExerciseCatalog::builtins();
     m_lastCount = int(m_ctx->snapshot().exercises.size());
     const QString q = m_search->text().trimmed().toLower();
-    const int cat = m_category->currentData().toInt();
     int i = 0;
     for (const Exercise &e : list) {
         if (m_mode == QLatin1String("gym") && e.mode == TrainingMode::Home) continue;
         if (m_mode == QLatin1String("home") && e.mode == TrainingMode::Gym) continue;
-        if (cat >= 0 && int(e.category) != cat) continue;
+        if (m_muscleFilter && !(e.allMuscles() & m_muscleFilter)) continue;
         if (!q.isEmpty() && !e.name.toLower().contains(q) && !muscleNames(e.allMuscles()).join(' ').toLower().contains(q)) continue;
         auto *c = new ExerciseCard(e, m_container);
         connect(c, &ExerciseCard::clicked, this, [this](const Exercise &ex) {
@@ -405,7 +445,9 @@ BuilderPage::BuilderPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     adaptive::stackOnPhone(head);
     auto *titles = new QVBoxLayout();
     titles->addWidget(label(tr("Build your workout"), "h1", this));
-    titles->addWidget(label(tr("Drag exercises into your plan (or double-click). Drag inside the plan to reorder."), "muted", this));
+    titles->addWidget(label(platform::isMobile() ? tr("Tap an exercise to add it to your plan. Hold and drag inside the plan to reorder.")
+                                                 : tr("Drag exercises into your plan (or double-click). Drag inside the plan to reorder."),
+                             "muted", this));
     head->addLayout(titles, 1);
     for (const auto &[mode, text] : {std::pair<TrainingMode, QString>{TrainingMode::Gym, tr("Gym")}, {TrainingMode::Home, tr("Home")}}) {
         auto *b = button(text, tr("%1 exercises").arg(text), this, "chip");
@@ -561,6 +603,15 @@ BuilderPage::BuilderPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     });
     connect(m_ctx, &AppContext::snapshotChanged, this, &BuilderPage::rebuildLibrary);
     selectPlanRow(-1);
+}
+
+void BuilderPage::startNow()
+{
+    if (m_plan.isEmpty()) return;
+    ActiveWorkout w;
+    w.mode = m_mode;
+    w.plan = m_plan;
+    emit startRequested(w);
 }
 
 void BuilderPage::prepare(TrainingMode mode)
@@ -1021,6 +1072,84 @@ void LivePage::finishWorkout()
     });
 }
 
+// ================================================================ XpChipRow
+
+XpChipRow::XpChipRow(QWidget *parent) : QWidget(parent)
+{
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    setAccessibleName(tr("XP breakdown"));
+}
+
+QVector<QRectF> XpChipRow::layoutChips(double width) const
+{
+    QFont f = font();
+    f.setPixelSize(Theme::instance().px(13));
+    f.setBold(true);
+    const QFontMetricsF fm(f);
+    QVector<QRectF> out;
+    double x = 0, y = 0;
+    const double h = fm.height() + 12, gap = 8;
+    for (const Chip &c : m_chips) {
+        const double w = fm.horizontalAdvance(c.text) + 24;
+        if (x > 0 && x + w > width) { x = 0; y += h + gap; }
+        out << QRectF(x, y, w, h);
+        x += w + gap;
+    }
+    return out;
+}
+
+int XpChipRow::heightForWidth(int w) const
+{
+    const QVector<QRectF> r = layoutChips(qMax(120, w));
+    return r.isEmpty() ? 0 : int(r.last().bottom()) + 2;
+}
+
+void XpChipRow::setChips(const QVector<Chip> &chips)
+{
+    m_chips = chips;
+    QStringList spoken;
+    for (const Chip &c : chips) spoken << c.text;
+    setAccessibleDescription(spoken.join(QStringLiteral(", ")));
+    updateGeometry();
+    if (Theme::instance().reduceMotion()) { m_t = 1.0; update(); return; }
+    auto *a = new QVariantAnimation(this);
+    a->setDuration(Theme::instance().animMs(500 + 180 * int(chips.size())));
+    a->setStartValue(0.0);
+    a->setEndValue(1.0);
+    connect(a, &QVariantAnimation::valueChanged, this, [this](const QVariant &v) { m_t = v.toDouble(); update(); });
+    a->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void XpChipRow::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const ThemeTokens &t = tok();
+    QFont f = font();
+    f.setPixelSize(Theme::instance().px(13));
+    f.setBold(true);
+    p.setFont(f);
+    const QVector<QRectF> rs = layoutChips(width());
+    const int n = int(m_chips.size());
+    for (int i = 0; i < n; ++i) {
+        // each chip pops in on its own slot of the animation
+        const double start = n > 1 ? 0.55 * i / (n - 1) : 0.0;
+        const double k = qBound(0.0, (m_t - start) / 0.45, 1.0);
+        if (k <= 0) continue;
+        const double e = 1 - std::pow(1 - k, 3);
+        QRectF r = rs[i].translated(0, (1 - e) * 10);
+        p.setOpacity(e);
+        const bool acc = m_chips[i].accent;
+        QColor fill = acc ? t.accent : t.surface2;
+        if (acc) fill.setAlphaF(0.16);
+        p.setPen(QPen(acc ? t.accent : t.borderStrong, 1));
+        p.setBrush(fill);
+        p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), r.height() / 2, r.height() / 2);
+        p.setPen(acc ? t.accentHover : t.text);
+        p.drawText(r, Qt::AlignCenter, m_chips[i].text);
+    }
+}
+
 // ================================================================ SummaryPage
 
 SummaryPage::SummaryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ctx)
@@ -1035,8 +1164,7 @@ SummaryPage::SummaryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     left->addWidget(label(tr("WORKOUT COMPLETE"), "eyebrow", this));
     m_xp = label(QStringLiteral("+0 XP"), "display", this);
     left->addWidget(m_xp);
-    m_breakdown = label(QString(), "muted", this);
-    m_breakdown->setWordWrap(true);
+    m_breakdown = new XpChipRow(this);
     left->addWidget(m_breakdown);
     auto *barRow = new QHBoxLayout();
     m_emblem = new EmblemWidget(this);
@@ -1123,12 +1251,11 @@ void SummaryPage::present(const SessionResult &r)
     count->start(QAbstractAnimation::DeleteWhenStopped);
     if (Theme::instance().reduceMotion()) m_xp->setText(tr("+%1 XP").arg(loc.toString(r.sessionXp + r.bonusXp)));
 
-    m_breakdown->setText(tr("%1 pts × streak %2 × consistency %3 × 0.1 = <b>%4 XP</b>%5")
-                             .arg(loc.toString(qRound(r.baseScore)))
-                             .arg(r.streakMult, 0, 'f', 2)
-                             .arg(r.consistency, 0, 'f', 2)
-                             .arg(loc.toString(r.sessionXp))
-                             .arg(r.bonusXp > 0 ? tr("  ·  +%1 bonus XP").arg(loc.toString(r.bonusXp)) : QString()));
+    QVector<XpChipRow::Chip> chips{{tr("Workout %1 pts").arg(loc.toString(qRound(r.baseScore))), false}};
+    if (r.streakMult > 1.004) chips.push_back({tr("Streak ×%1").arg(loc.toString(r.streakMult, 'f', 2)), true});
+    if (r.consistency > 1.004) chips.push_back({tr("Consistency ×%1").arg(loc.toString(r.consistency, 'f', 2)), true});
+    if (r.bonusXp > 0) chips.push_back({tr("Bonus +%1").arg(loc.toString(r.bonusXp)), true});
+    m_breakdown->setChips(chips);
     const qint64 secs = r.session.startedAt.secsTo(r.session.endedAt);
     m_stats->setText(tr("%1 · %2 sets · %3 kg moved · streak %4 days")
                          .arg(secs < 60 ? tr("under 1 min") : tr("%1 min").arg(secs / 60)).arg(r.session.sets.size()).arg(loc.toString(qRound64(r.session.totalVolumeKg))).arg(r.streak));

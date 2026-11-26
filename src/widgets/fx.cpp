@@ -376,7 +376,8 @@ BackgroundField::BackgroundField(QWidget *parent) : QWidget(parent), m_tint(tok(
                            0.004 + 0.012 * rng->generateDouble(), rng->generateDouble() * 6.28});
     AnimClock::instance().subscribe(this);
     connect(&AnimClock::instance(), &AnimClock::tick, this, [this](double, double dt) {
-        if (!isVisible() || Theme::instance().reduceMotion() || !window()->isActiveWindow()) return;
+        // phones: no floating motes (they showed through translucent fields and cost battery)
+        if (!isVisible() || Theme::instance().reduceMotion() || !window()->isActiveWindow() || property("compact").toBool()) return;
         m_t += dt;
         for (Mote &m : m_motes) {
             const QPointF old(m.p.x() * width(), m.p.y() * height());
@@ -402,7 +403,7 @@ void BackgroundField::paintEvent(QPaintEvent *e)
     bg.setColorAt(1, t.bg);
     p.fillRect(rect(), t.bg);
     p.fillRect(rect(), bg);
-    if (Theme::instance().mode() == Theme::Mode::HighContrast) return;
+    if (Theme::instance().mode() == Theme::Mode::HighContrast || property("compact").toBool()) return;
     p.setRenderHint(QPainter::Antialiasing);
     p.setPen(Qt::NoPen);
     for (const Mote &m : m_motes) {
@@ -511,6 +512,23 @@ void adaptLayout(QLayout *l, bool on)
 }
 } // namespace
 
+void labelForScreenReaders(QWidget *root)
+{
+    if (!root) return;
+    QList<QAbstractButton *> buttons = root->findChildren<QAbstractButton *>();
+    if (auto *b = qobject_cast<QAbstractButton *>(root)) buttons << b;
+    for (QAbstractButton *b : buttons) {
+        if (!b->accessibleName().isEmpty()) continue;
+        QString t = b->text();
+        t.remove(QLatin1Char('&'));
+        bool letters = false;
+        for (QChar c : t) letters |= c.isLetterOrNumber();
+        QString name = letters ? t : b->toolTip();
+        name = name.section(QLatin1Char('('), 0, 0).trimmed();   // "One rep more (+)" -> "One rep more"
+        if (!name.isEmpty()) b->setAccessibleName(name);
+    }
+}
+
 bool compact() { return g_compact; }
 void setCompact(bool on) { g_compact = on; }
 
@@ -533,7 +551,8 @@ void apply(QWidget *root, bool on)
             // (text is often filled in later, so empty labels are switched too)
             if (!lab->property("origWrap").toBool() && lab->textFormat() != Qt::RichText) lab->setWordWrap(on);
         } else if (qobject_cast<QAbstractButton *>(w) || qobject_cast<QComboBox *>(w) || qobject_cast<QLineEdit *>(w)) {
-            const bool fixedSize = w->maximumWidth() <= w->property("origMinW").toInt();   // swatches, icons
+            const bool fixedSize = w->maximumWidth() <= w->property("origMinW").toInt()   // swatches, icons
+                                   || w->property("noShrink").toBool();                    // chips in scrolling rows
             if (mw <= 240 && !fixedSize) w->setMinimumWidth(on ? 1 : mw);
         }
         if (auto *sa = qobject_cast<QScrollArea *>(w))   // page scrollers only; tables keep theirs

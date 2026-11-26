@@ -196,7 +196,13 @@ void RankUpOverlay::paintEvent(QPaintEvent *)
     if (m_t >= 1.0) {
         p.setFont(heavy(Theme::instance().px(13), QFont::DemiBold));
         p.setPen(QColor(255, 255, 255, int(120 + 80 * std::sin(m_clock * 3))));
-        p.drawText(rect().adjusted(0, 0, 0, -24), Qt::AlignHCenter | Qt::AlignBottom, tr("Click or press any key to continue"));
+        p.drawText(rect().adjusted(0, 0, 0, -24), Qt::AlignHCenter | Qt::AlignBottom, 
+#ifdef Q_OS_ANDROID
+                   tr("Tap to continue")
+#else
+                   tr("Click or press any key to continue")
+#endif
+);
     }
 }
 

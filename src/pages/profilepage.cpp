@@ -606,14 +606,14 @@ SettingsPage::SettingsPage(AppContext *ctx, QWidget *parent) : QWidget(parent), 
     ui->languageCombo->addItem(QStringLiteral("English"), "en");
     ui->languageCombo->addItem(QStringLiteral("Română"), "ro");
     ui->dataPathLabel->setText(m_ctx->dataDir());
-    ui->aboutLabel->setText(tr("Momentum %1 · Qt %2 · passwords: %3 · sound: %4\n3D art rendered in Blender (Cycles) · effects drawn live with QPainter.")
+    ui->aboutLabel->setText(tr("Momentum %1 · Qt %2 · passwords: %3 · sound: %4\nThe coach and effects are drawn live; badges and trophies rendered in Blender.")
                                 .arg(QCoreApplication::applicationVersion(), QString::fromLatin1(qVersion()), PasswordHasher::backendName(),
                                      SoundService::available() ? tr("Qt Multimedia") : tr("unavailable")));
     load();
     AppSettings &s = m_ctx->settings();
     auto applyTheme = [this] {
         AppSettings &st = m_ctx->settings();
-        Theme::instance().configure(Theme::modeFromKey(st.theme()), st.fontScale(), st.reduceMotion());
+        Theme::instance().configure(Theme::modeFromKey(st.theme()), st.fontScale() * platform::systemFontScale(), st.reduceMotion());
     };
     connect(ui->themeCombo, &QComboBox::currentIndexChanged, this, [this, applyTheme] {
         if (m_loading) return;

@@ -12,6 +12,7 @@
 #include "logo.h"
 #include "mainwindow.h"
 #include "platform.h"
+#include "crashguard.h"
 #include "fx.h"
 #include "trainingwidgets.h"
 #include "overlays.h"
@@ -150,7 +151,10 @@ int main(int argc, char *argv[])
     }
 
     AppContext ctx;
-    Theme::instance().configure(Theme::modeFromKey(ctx.settings().theme()), ctx.settings().fontScale(), ctx.settings().reduceMotion());
+    crash::install(ctx.dataDir());          // crash reports from real phones (offered on next launch)
+    // text size follows the phone's accessibility setting on top of Momentum's own slider
+    Theme::instance().configure(Theme::modeFromKey(ctx.settings().theme()), ctx.settings().fontScale() * platform::systemFontScale(),
+                                ctx.settings().reduceMotion());
 
     QTranslator qtBase, appTr;
     const QString lang = ctx.settings().language();
@@ -191,6 +195,7 @@ int main(int argc, char *argv[])
             } else {
                 window->showMaximized();
             }
+            if (!tour) QTimer::singleShot(1500, window, [window] { window->offerCrashReport(); });
         };
         if (cli.isSet(demo) || tour) {
             ctx.db().run([](Database &db) { return seedDemoProfile(db); }).then(&app, [proceed](int) { proceed(); });

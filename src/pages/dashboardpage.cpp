@@ -9,6 +9,9 @@
 #include "theme.h"
 
 #include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QPushButton>
+#include <QFrame>
 #include <QLabel>
 #include <QLocale>
 #include <QProgressBar>
@@ -30,6 +33,37 @@ DashboardPage::DashboardPage(AppContext *ctx, QWidget *parent) : QWidget(parent)
 {
     ui->setupUi(this);
     adaptive::stackOnPhone(ui->headerLayout);
+    // Quick start: the one big button. What it starts is spelled out under it.
+    auto *quick = new RippleButton(tr("Quick start"), this);
+    m_quick = quick;
+    quick->setProperty("kind", "primary");
+    quick->setMinimumHeight(48);
+    quick->setAccessibleName(tr("Quick start workout"));
+    m_quickHint = new QLabel(this);
+    m_quickHint->setProperty("role", "faint");
+    auto *quickCol = new QVBoxLayout();
+    quickCol->setSpacing(4);
+    quickCol->addWidget(quick);
+    quickCol->addWidget(m_quickHint);
+    ui->headerLayout->insertLayout(ui->headerLayout->indexOf(ui->startHomeButton), quickCol);
+    ui->startGymButton->setProperty("kind", "ghost");
+    connect(quick, &QPushButton::clicked, this, &DashboardPage::quickStart);
+    // Rest day card: a 6-minute mobility routine counts as a training day for the streak
+    {
+        auto *card = new QFrame(this);
+        card->setProperty("card", "soft");
+        auto *h = new QHBoxLayout(card);
+        h->setContentsMargins(16, 12, 16, 12);
+        auto *txt = new QLabel(tr("<b>Rest day?</b> A 6-minute recovery stretch keeps your streak alive."), card);
+        txt->setWordWrap(true);
+        h->addWidget(txt, 1);
+        auto *go = new RippleButton(tr("Stretch"), card);
+        go->setAccessibleName(tr("Start the recovery routine"));
+        connect(go, &QPushButton::clicked, this, &DashboardPage::startRecovery);
+        h->addWidget(go);
+        ui->contentLayout->insertWidget(ui->contentLayout->indexOf(ui->headerLayout) + 1, card);
+        m_restCard = card;
+    }
     connect(ui->startGymButton, &QPushButton::clicked, this, [this] { emit startWorkout(TrainingMode::Gym); });
     connect(ui->startHomeButton, &QPushButton::clicked, this, [this] { emit startWorkout(TrainingMode::Home); });
     connect(ui->resumeButton, &QPushButton::clicked, this, &DashboardPage::resumeWorkout);
@@ -140,6 +174,28 @@ void DashboardPage::refresh()
     ui->greeting->setText((hour < 12 ? tr("Good morning, %1") : hour < 18 ? tr("Good afternoon, %1") : tr("Good evening, %1")).arg(name));
     ui->dateLabel->setText(loc.toString(QDate::currentDate(), QLocale::LongFormat));
     if (!s.valid) return;
+
+    // quick start: say exactly what one tap will start
+    {
+        auto *quick = static_cast<QPushButton *>(m_quick);
+        const Program *prog = Programs::find(m_ctx->settings().programKey(s.profile.id));
+        if (m_ctx->workouts().active()) {
+            quick->setText(tr("Resume workout"));
+            m_quickHint->setText(tr("%n set(s) logged so far", nullptr, int(m_ctx->workouts().current().done.size())));
+        } else if (prog && !prog->days.isEmpty()) {
+            const ProgramDay &d = prog->days[m_ctx->settings().programDay(s.profile.id) % prog->days.size()];
+            quick->setText(tr("Quick start"));
+            m_quickHint->setText(tr("Today: %1 · %n exercise(s)", nullptr, int(d.items.size())).arg(d.name));
+        } else if (!s.sessions.isEmpty()) {
+            quick->setText(tr("Quick start"));
+            m_quickHint->setText(tr("Repeat your last workout"));
+        } else {
+            quick->setText(tr("Quick start"));
+            m_quickHint->setText(tr("A 20-minute full-body starter"));
+        }
+        // the rest-day card shows when there is a streak to protect and nothing logged today
+        m_restCard->setVisible(!s.streak.activeToday && s.streak.current > 0 && !m_ctx->workouts().active());
+    }
 
     const League &L = Leagues::at(s.leagueIndex);
     if (Theme::instance().mode() != Theme::Mode::HighContrast) {

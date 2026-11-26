@@ -1,6 +1,7 @@
 // src/app/mainwindow.cpp
 #include "mainwindow.h"
 #include "platform.h"
+#include "crashguard.h"
 #include <QToolButton>
 #include "trainingwidgets.h"
 #include <QMouseEvent>
@@ -11,6 +12,10 @@
 #include <QAbstractScrollArea>
 #include <QScroller>
 #include <QSet>
+#include <QDir>
+#include <QGuiApplication>
+#include <QClipboard>
+#include <QWindow>
 #include <QKeyEvent>
 #include <QScrollArea>
 #include <QHash>
@@ -217,6 +222,45 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
         m_programPending = key;          // finishing this session advances the rotation
         go(Builder);
     });
+    connect(m_dashboard, &DashboardPage::quickStart, this, [this] {
+        if (m_ctx->workouts().active()) { go(Live); return; }
+        const RankSnapshot &s = m_ctx->snapshot();
+        const int pid = m_ctx->profileId();
+        ProgramDay day;
+        if (const Program *p = Programs::find(m_ctx->settings().programKey(pid)); p && !p->days.isEmpty()) {
+            day = p->days[m_ctx->settings().programDay(pid) % p->days.size()];
+            m_programPending = p->key;
+        } else if (!s.sessions.isEmpty()) {
+            // repeat the last workout: same exercises, same set count, the reps of its first set
+            const WorkoutSession &last = s.sessions.last();
+            day.mode = last.mode;
+            for (const SetEntry &e : last.sets) {
+                const QString slug = s.exById.value(e.exerciseId).slug;
+                auto it = std::find_if(day.items.begin(), day.items.end(), [&](const ProgramItem &x) { return x.slug == slug; });
+                if (it == day.items.end()) day.items.push_back({slug, 1, e.reps});
+                else ++it->sets;
+            }
+        } else {
+            day.mode = TrainingMode::Home;
+            day.items = {{QStringLiteral("bodyweight_squat"), 3, 12}, {QStringLiteral("push_up"), 3, 10},
+                         {QStringLiteral("lunge"), 3, 10}, {QStringLiteral("plank"), 3, 30}, {QStringLiteral("jumping_jack"), 2, 30}};
+        }
+        m_builder->prepare(day.mode);
+        m_builder->applyProgramDay(day);
+        m_builder->startNow();
+    });
+    connect(m_dashboard, &DashboardPage::startRecovery, this, [this] {
+        if (m_ctx->workouts().active()) { go(Live); return; }
+        ProgramDay day;
+        day.name = tr("Recovery");
+        day.mode = TrainingMode::Home;
+        day.items = {{QStringLiteral("cat_cow"), 2, 8}, {QStringLiteral("arm_circles"), 2, 20},
+                     {QStringLiteral("toe_touch"), 2, 30}, {QStringLiteral("glute_bridge"), 2, 12}};
+        m_builder->prepare(day.mode);
+        m_builder->applyProgramDay(day);
+        m_builder->startNow();
+        m_toast->showMessage(tr("Recovery day: easy stretching. It counts for your streak."));
+    });
     connect(m_library, &LibraryPage::addToWorkout, this, [this](const Exercise &e) {
         if (m_current != Builder) m_builder->prepare(e.mode == TrainingMode::Home ? TrainingMode::Home : TrainingMode::Gym);
         m_builder->addExercise(e);
@@ -271,6 +315,10 @@ MainWindow::MainWindow(AppContext *ctx, QWidget *parent) : QMainWindow(parent), 
     idleTimer->start();
 
     go(Login);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    winId();   // creates the native window so its safe-area signal can be followed
+    if (QWindow *wh = windowHandle()) connect(wh, &QWindow::safeAreaMarginsChanged, this, &MainWindow::applySafeArea);
+#endif
 }
 
 QWidget *MainWindow::pageWidget(Page p) const { return m_pages.value(int(p)); }
@@ -409,9 +457,34 @@ void MainWindow::updateSidebar()
     if (m_tray) m_tray->setToolTip(tr("Momentum — %1, %2 XP").arg(Leagues::at(s.leagueIndex).name()).arg(s.rankXp));
 }
 
+void MainWindow::offerCrashReport()
+{
+    const QString report = crash::pendingReport();
+    if (report.isEmpty()) return;
+    QMessageBox box(this);
+    box.setWindowTitle(tr("Momentum closed unexpectedly"));
+    box.setText(tr("Momentum stopped last time. Send the crash report so it can be fixed?"));
+    box.setInformativeText(tr("It contains the app version, your phone model and the last screens you used, no workouts or personal data."));
+    box.setDetailedText(report.left(4000));
+    auto *send = box.addButton(tr("Send report"), QMessageBox::AcceptRole);
+    box.addButton(tr("Not now"), QMessageBox::RejectRole);
+    if (m_compact) box.setWindowState(Qt::WindowMaximized);
+    box.exec();
+    const QString taken = crash::takeReport();
+    if (box.clickedButton() != send) return;
+    const QString path = crash::writeShareable(taken);
+    if (platform::isMobile()) {
+        platform::shareFile(path, QStringLiteral("text/plain"), tr("Momentum crash report"));
+    } else {
+        QGuiApplication::clipboard()->setText(taken);
+        m_toast->showMessage(tr("Report copied to the clipboard and saved to %1").arg(QDir::toNativeSeparators(path)));
+    }
+}
+
 void MainWindow::go(Page p)
 {
     if (p != Login && !m_ctx->signedIn()) p = Login;
+    crash::breadcrumb(QStringLiteral("page %1").arg(int(p)));
     m_current = p;
     platform::keepScreenOn(p == Live);   // phones stay awake during a workout
     m_sidebar->setVisible(p != Login && !m_compact);
@@ -528,9 +601,21 @@ void MainWindow::setLanguage(const QString &lang)
     m_toast->showMessage(tr("Language updated. Restart Momentum to translate every screen."));
 }
 
+void MainWindow::applySafeArea()
+{
+    // Android 15/16 draw apps edge-to-edge: keep content clear of the status bar, the camera
+    // cut-out and the gesture/navigation bar (the background still fills the whole screen).
+    QMargins m;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    if (windowHandle()) m = windowHandle()->safeAreaMargins();
+#endif
+    if (auto *lay = m_bg->layout()) lay->setContentsMargins(m);
+}
+
 void MainWindow::resizeEvent(QResizeEvent *e)
 {
     QMainWindow::resizeEvent(e);
+    applySafeArea();
     // phones stay in the phone layout even in landscape; tablets and desktops go by width
     const bool phone = platform::isMobile() && qMin(width(), height()) < 600;
     setCompactMode(phone || width() < adaptive::kCompactWidth);
@@ -575,6 +660,9 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e)
                 return true;
             }
         }
+    }
+    if (e->type() == QEvent::Show) {           // dialogs and pages: name unlabeled buttons for TalkBack
+        if (auto *w = qobject_cast<QWidget *>(o); w && w->isWindow()) adaptive::labelForScreenReaders(w);
     }
     switch (e->type()) {
     case QEvent::KeyPress:

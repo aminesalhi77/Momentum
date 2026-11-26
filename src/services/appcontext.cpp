@@ -14,6 +14,8 @@
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QFileInfo>
+#include <QCoreApplication>
 #include <QUuid>
 
 namespace mom {
@@ -45,7 +47,7 @@ QFuture<QPair<int, QString>> AccountService::create(Profile p, const QString &pa
     return m_db->run([p, password](Database &db) mutable -> QPair<int, QString> {
         if (QString e = validateUsername(p.username); !e.isEmpty()) return {-1, e};
         if (QString e = validatePassword(password); !e.isEmpty()) return {-1, e};
-        if (db.profileByUsername(p.username)) return {-1, tr("That username is taken on this computer.")};
+        if (db.profileByUsername(p.username)) return {-1, tr("That username is already used on this device.")};
         p.passwordHash = PasswordHasher::hash(password);
         p.decayCheckedOn = QDate::currentDate();
         const int id = db.createProfile(p);
@@ -330,7 +332,31 @@ QString AppContext::dataDir() const
     return d;
 }
 
-QFuture<bool> AppContext::open(const QString &dbPath) { return m_db->open(dbPath); }
+QFuture<bool> AppContext::open(const QString &dbPath)
+{
+    backupBeforeUpgrade(dbPath);
+    return m_db->open(dbPath);
+}
+
+// Before a new app version touches the database for the first time, keep a copy of it
+// (<data>/backups, newest three kept). A bad migration can then never lose anyone's history.
+QString AppContext::backupBeforeUpgrade(const QString &dbPath)
+{
+    const QString current = QCoreApplication::applicationVersion();
+    const QString seen = m_settings->appVersionSeen();
+    if (seen == current) return {};
+    m_settings->setAppVersionSeen(current);
+    if (!QFile::exists(dbPath) || QFileInfo(dbPath).size() == 0) return {};
+    const QString dir = dataDir() + QStringLiteral("/backups");
+    QDir().mkpath(dir);
+    const QString target = QStringLiteral("%1/momentum-%2-%3.db")
+                               .arg(dir, seen.isEmpty() ? QStringLiteral("before-") + current : seen,
+                                    QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmm")));
+    if (!QFile::copy(dbPath, target)) return {};
+    QFileInfoList old = QDir(dir).entryInfoList({QStringLiteral("momentum-*.db")}, QDir::Files, QDir::Time);
+    for (int i = 3; i < old.size(); ++i) QFile::remove(old[i].absoluteFilePath());
+    return target;
+}
 
 void AppContext::signIn(const Profile &p)
 {
