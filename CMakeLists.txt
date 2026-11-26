@@ -148,6 +148,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
     add_library(momentum_services STATIC
         src/services/platform.h        src/services/platform.cpp
         src/services/crashguard.h      src/services/crashguard.cpp
+        src/services/cloudservice.h    src/services/cloudservice.cpp
         src/services/snapshot.h
         src/services/dbexecutor.h       src/services/dbexecutor.cpp
         src/services/passwordhasher.h   src/services/passwordhasher.cpp
@@ -159,6 +160,11 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         src/services/exporter.h         src/services/exporter.cpp)
     target_include_directories(momentum_services PUBLIC src/services)
     target_link_libraries(momentum_services PUBLIC momentum_art Qt6::Concurrent Qt6::Network)
+    # Cloud accounts (Supabase): the project URL and public anon key come from the build (CI secrets)
+    set(MOMENTUM_SUPABASE_URL "" CACHE STRING "Supabase project URL, e.g. https://xyz.supabase.co")
+    set(MOMENTUM_SUPABASE_ANON_KEY "" CACHE STRING "Supabase anon (public) key")
+    target_compile_definitions(momentum_services PRIVATE MOMENTUM_SUPABASE_URL="${MOMENTUM_SUPABASE_URL}"
+                                                         MOMENTUM_SUPABASE_ANON_KEY="${MOMENTUM_SUPABASE_ANON_KEY}")
     if(MOMENTUM_HAVE_SODIUM)
         target_link_libraries(momentum_services PRIVATE ${SODIUM_TARGET})
         target_compile_definitions(momentum_services PRIVATE MOMENTUM_HAVE_SODIUM)
@@ -275,4 +281,9 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         target_link_libraries(tst_ui PRIVATE momentum_app Qt6::Test)
         add_test(NAME ui COMMAND tst_ui)
         set_tests_properties(ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+        # cloud client against an in-process fake Supabase (no network needed)
+        add_executable(tst_cloud tests/tst_cloud.cpp)
+        target_link_libraries(tst_cloud PRIVATE momentum_services Qt6::Test)
+        add_test(NAME cloud COMMAND tst_cloud)
+        set_tests_properties(cloud PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60)
     endif()

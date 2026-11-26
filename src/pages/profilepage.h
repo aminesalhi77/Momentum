@@ -45,6 +45,10 @@ private:
     QWidget *buildAccountTab();
     class ProgressPhotos *m_photos = nullptr;
     void refreshAccount();
+    void refreshCloud();
+    void emailSignInDialog();
+    QWidget *m_cloudOut = nullptr, *m_cloudIn = nullptr;
+    QLabel *m_cloudWho = nullptr;
     QLabel *m_pwStatus = nullptr;
     QPushButton *m_pwSet = nullptr, *m_pwRemove = nullptr;
     QLineEdit *m_nameEdit = nullptr;

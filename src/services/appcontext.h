@@ -78,6 +78,9 @@ public:
     AccountService &accounts() { return *m_accounts; }
     WorkoutService &workouts() { return *m_workouts; }
     SyncService &sync() { return *m_sync; }
+    class CloudService &cloud() { return *m_cloud; }
+    // Points friend sync at the cloud while signed in, else at the local folder; then runs `then`.
+    void refreshSyncBackend(std::function<void()> then = {});
     AppSettings &settings() { return *m_settings; }
     SoundService &sound() { return *m_sound; }
 
@@ -108,6 +111,7 @@ private:
     AccountService *m_accounts = nullptr;
     WorkoutService *m_workouts = nullptr;
     SyncService *m_sync = nullptr;
+    class CloudService *m_cloud = nullptr;
     AppSettings *m_settings = nullptr;
     SoundService *m_sound = nullptr;
     int m_profileId = -1;

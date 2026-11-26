@@ -1,5 +1,6 @@
 // src/services/appcontext.cpp — AccountService, WorkoutService and AppContext.
 #include "appcontext.h"
+#include "cloudservice.h"
 #include "appsettings.h"
 #include "achievements.h"
 #include "leagues.h"
@@ -301,6 +302,9 @@ AppContext::AppContext(QObject *parent) : QObject(parent)
     m_workouts = new WorkoutService(m_db.get(), this);
     m_sync = new SyncService(this);
     m_sync->setBackend(std::make_shared<LocalFileSyncBackend>(m_settings->syncFolder()));
+    m_cloud = new CloudService(m_settings, this);
+    connect(m_cloud, &CloudService::message, this, &AppContext::toast);
+    connect(m_cloud, &CloudService::signedInChanged, this, [this] { refreshSyncBackend([this] { publishCard(); }); });
     m_sound = new SoundService(dataDir(), this);
     m_sound->setEnabled(m_settings->sound());
     m_sound->setVolume(m_settings->volume());
@@ -308,7 +312,7 @@ AppContext::AppContext(QObject *parent) : QObject(parent)
     m_sound->setDuckMusic(m_settings->duckMusic());
     m_sound->setVoiceLocale(m_settings->language());
     connect(m_settings, &AppSettings::changed, this, [this](const QString &key) {
-        if (key == QLatin1String("sync/folder"))
+        if (key == QLatin1String("sync/folder") && !m_cloud->signedIn())
             m_sync->setBackend(std::make_shared<LocalFileSyncBackend>(m_settings->syncFolder()));
         if (key.startsWith(QLatin1String("sound/")) || key.startsWith(QLatin1String("audio/"))) {
             m_sound->setEnabled(m_settings->sound());
@@ -423,7 +427,21 @@ RankCardData AppContext::card() const
 void AppContext::publishCard()
 {
     if (!m_snapshot.valid) return;
-    m_sync->publish(card());
+    if (m_cloud->signedIn()) refreshSyncBackend([this] { m_sync->publish(card()); });
+    else m_sync->publish(card());
+}
+
+void AppContext::refreshSyncBackend(std::function<void()> then)
+{
+    if (m_cloud->configured() && m_cloud->signedIn()) {
+        m_cloud->withFreshToken([this, then] {
+            m_sync->setBackend(m_cloud->syncBackend());
+            if (then) then();
+        });
+        return;
+    }
+    m_sync->setBackend(std::make_shared<LocalFileSyncBackend>(m_settings->syncFolder()));
+    if (then) then();
 }
 
 } // namespace mom

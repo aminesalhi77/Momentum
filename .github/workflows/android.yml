@@ -72,6 +72,10 @@ jobs:
           ls "$QT_ANDROID/lib/cmake" | grep -E "Charts|Multimedia|TextToSpeech" || echo "optional modules missing"
 
       - name: Configure CMake for Android
+        env:
+          # optional: cloud accounts (docs/cloud-setup.md). Empty → the app stays offline-only.
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           cmake -S . -B build-android -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$QT_ANDROID/lib/cmake/Qt6/qt.toolchain.cmake" \
@@ -80,6 +84,7 @@ jobs:
             -DANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" \
             -DCMAKE_MAKE_PROGRAM=ninja \
             -DMOMENTUM_VERSION_CODE=${{ github.run_number }} \
+            -DMOMENTUM_SUPABASE_URL="$SUPABASE_URL" -DMOMENTUM_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
             -DMOMENTUM_BUILD_TESTS=OFF -DMOMENTUM_BUILD_TOOLS=OFF -DMOMENTUM_USE_SODIUM=OFF
 
       - name: Build momentum target

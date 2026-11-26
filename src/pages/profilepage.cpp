@@ -1,5 +1,11 @@
 // src/pages/profilepage.cpp
 #include "profilepage.h"
+#include "cloudservice.h"
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QDir>
+#include <QFile>
+#include <QLocale>
 #include "ui_settings.h"
 #include "appsettings.h"
 #include "avatareditor.h"
@@ -173,19 +179,126 @@ QWidget *ProfilePage::buildAccountTab()
                                "this device until you connect."), "muted", cloud);
     cloudText->setWordWrap(true);
     cl->addWidget(cloudText);
+    // signed out
+    m_cloudOut = new QWidget(cloud);
+    auto *ol = new QVBoxLayout(m_cloudOut);
+    ol->setContentsMargins(0, 4, 0, 0);
     for (const auto &[text, key] : {std::pair{tr("Continue with Google"), "google"}, std::pair{tr("Continue with Discord"), "discord"},
-                                    std::pair{tr("Create a Momentum account"), "momentum"}}) {
-        auto *b = button(text, QString(), cloud, key == QLatin1String("momentum") ? nullptr : "ghost");
+                                    std::pair{tr("Momentum account (e-mail)"), "momentum"}}) {
+        auto *b = button(text, QString(), m_cloudOut, key == QLatin1String("momentum") ? nullptr : "ghost");
         b->setAccessibleName(text);
-        connect(b, &QPushButton::clicked, this, [this] {
-            emit m_ctx->toast(tr("Cloud accounts arrive with online sync — coming in the next update."));
+        const QString k = QLatin1String(key);
+        connect(b, &QPushButton::clicked, this, [this, k] {
+            if (k == QLatin1String("momentum")) emailSignInDialog();
+            else m_ctx->cloud().signInWithProvider(k);
         });
-        cl->addWidget(b);
+        ol->addWidget(b);
     }
+    cl->addWidget(m_cloudOut);
+
+    // signed in
+    m_cloudIn = new QWidget(cloud);
+    auto *il = new QVBoxLayout(m_cloudIn);
+    il->setContentsMargins(0, 4, 0, 0);
+    m_cloudWho = label(QString(), "body", m_cloudIn);
+    m_cloudWho->setWordWrap(true);
+    m_cloudWho->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    il->addWidget(m_cloudWho);
+    auto *row1 = new QHBoxLayout();
+    auto *backupBtn = button(tr("Back up now"), tr("Save this profile to your cloud account"), m_cloudIn);
+    auto *restoreBtn = button(tr("Restore"), tr("Bring back your latest cloud backup"), m_cloudIn, "ghost");
+    row1->addWidget(backupBtn);
+    row1->addWidget(restoreBtn);
+    il->addLayout(row1);
+    auto *row2 = new QHBoxLayout();
+    auto *friendBtn = button(tr("Add a friend"), tr("Enter a friend's 8-character code"), m_cloudIn, "ghost");
+    auto *outBtn = button(tr("Sign out"), QString(), m_cloudIn, "ghost");
+    row2->addWidget(friendBtn);
+    row2->addWidget(outBtn);
+    il->addLayout(row2);
+    cl->addWidget(m_cloudIn);
+
+    connect(backupBtn, &QPushButton::clicked, this, [this] {
+        const QString tmp = QDir::temp().filePath(QStringLiteral("momentum-cloud-backup.fitprofile"));
+        m_ctx->accounts().exportProfile(m_ctx->profileId(), tmp).then(this, [this, tmp](const QString &err) {
+            if (!err.isEmpty()) { emit m_ctx->toast(err); return; }
+            QFile f(tmp);
+            if (!f.open(QIODevice::ReadOnly)) return;
+            m_ctx->cloud().backup(f.readAll());
+            f.close();
+            f.remove();
+        });
+    });
+    connect(restoreBtn, &QPushButton::clicked, this, [this] { m_ctx->cloud().restoreLatest(); });
+    connect(&m_ctx->cloud(), &CloudService::restored, this, [this](const QByteArray &json, const QDateTime &when) {
+        if (QMessageBox::question(this, tr("Restore backup"),
+                                  tr("Restore the backup from %1? It's added as its own profile, so nothing here is overwritten.")
+                                      .arg(QLocale().toString(when.toLocalTime(), QLocale::ShortFormat))) != QMessageBox::Yes)
+            return;
+        const QString tmp = QDir::temp().filePath(QStringLiteral("momentum-cloud-restore.fitprofile"));
+        QFile f(tmp);
+        if (!f.open(QIODevice::WriteOnly)) return;
+        f.write(json);
+        f.close();
+        m_ctx->accounts().importProfile(tmp, QString()).then(this, [this, tmp](const QPair<int, QString> &r) {
+            QFile::remove(tmp);
+            emit m_ctx->toast(r.second.isEmpty() ? tr("Backup restored. Open it from \u201cSwitch profile\u201d.") : r.second);
+        });
+    });
+    connect(friendBtn, &QPushButton::clicked, this, [this] {
+        bool ok = false;
+        const QString code = QInputDialog::getText(this, tr("Add a friend"), tr("Friend code"), QLineEdit::Normal, QString(), &ok);
+        if (ok) m_ctx->cloud().addFriend(code);
+    });
+    connect(&m_ctx->cloud(), &CloudService::friendAdded, this, [this](const QString &name) {
+        emit m_ctx->toast(tr("%1 is now on your leaderboard").arg(name));
+        m_ctx->refreshSyncBackend();
+    });
+    connect(outBtn, &QPushButton::clicked, this, [this] { m_ctx->cloud().signOut(); });
+    connect(&m_ctx->cloud(), &CloudService::signedInChanged, this, &ProfilePage::refreshCloud);
+    refreshCloud();
     l->addWidget(cloud);
     l->addStretch(1);
     connect(m_ctx, &AppContext::snapshotChanged, this, &ProfilePage::refreshAccount);
     return w;
+}
+
+void ProfilePage::refreshCloud()
+{
+    CloudService &c = m_ctx->cloud();
+    const bool in = c.signedIn();
+    m_cloudOut->setVisible(!in);
+    m_cloudIn->setVisible(in);
+    m_cloudOut->setEnabled(c.configured());
+    m_cloudOut->setToolTip(c.configured() ? QString() : tr("Cloud accounts aren't set up in this build yet."));
+    m_cloudWho->setText(tr("Signed in as <b>%1</b><br>Your friend code: <b>%2</b>").arg(c.email().toHtmlEscaped(), c.friendCode()));
+}
+
+void ProfilePage::emailSignInDialog()
+{
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Momentum account"));
+    auto *f = new QFormLayout(&dlg);
+    auto *mail = new QLineEdit(&dlg), *pw = new QLineEdit(&dlg);
+    mail->setInputMethodHints(Qt::ImhEmailCharactersOnly | Qt::ImhNoAutoUppercase);
+    pw->setEchoMode(QLineEdit::Password);
+    f->addRow(tr("E-mail"), mail);
+    f->addRow(tr("Password"), pw);
+    auto *bb = new QDialogButtonBox(&dlg);
+    auto *signIn = bb->addButton(tr("Sign in"), QDialogButtonBox::AcceptRole);
+    auto *create = bb->addButton(tr("Create account"), QDialogButtonBox::ActionRole);
+    bb->addButton(QDialogButtonBox::Cancel);
+    f->addRow(bb);
+    bool creating = false;
+    connect(signIn, &QPushButton::clicked, &dlg, &QDialog::accept);
+    connect(create, &QPushButton::clicked, &dlg, [&] { creating = true; dlg.accept(); });
+    connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted) return;
+    if (!mail->text().contains(QLatin1Char('@')) || pw->text().size() < 6) {
+        emit m_ctx->toast(tr("Enter an e-mail and a password of at least 6 characters."));
+        return;
+    }
+    m_ctx->cloud().signInWithEmail(mail->text().trimmed(), pw->text(), creating);
 }
 
 void ProfilePage::refreshAccount()

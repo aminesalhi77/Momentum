@@ -1,5 +1,6 @@
 // src/pages/rankpages.cpp
 #include "rankpages.h"
+#include "cloudservice.h"
 #include "filebridge.h"
 #include "platform.h"
 #include "fx.h"
@@ -381,9 +382,9 @@ LeaderboardPage::LeaderboardPage(AppContext *ctx, QWidget *parent) : QWidget(par
         });
     });
     if (platform::isMobile()) {
-        // a shared folder means nothing on a phone: friends swap rank cards instead (online friends
-        // replace this once cloud accounts exist)
-        ui->syncButton->hide();
+        // a shared folder means nothing on a phone: friends swap rank cards, or sync online
+        // once signed in to a cloud account (Profile → Account)
+        ui->syncButton->setText(tr("Refresh friends"));
         ui->shareButton->setText(tr("Send my rank card"));
         ui->addFileButton->setText(tr("Add a friend's card"));
     }
@@ -410,8 +411,13 @@ void LeaderboardPage::changeEvent(QEvent *e)
 void LeaderboardPage::showEvent(QShowEvent *e)
 {
     QWidget::showEvent(e);
-    if (platform::isMobile())
-        ui->syncFolderLabel->setText(tr("Send your rank card to friends and add theirs to compete. Online friends arrive with cloud accounts."));
+    const bool online = m_ctx->cloud().signedIn();
+    if (platform::isMobile()) ui->syncButton->setVisible(online);
+    if (online) {
+        ui->syncFolderLabel->setText(tr("Online friends · your friend code is %1. Add friends in Profile → Account.").arg(m_ctx->cloud().friendCode()));
+        m_ctx->refreshSyncBackend([this] { sync(); });
+    } else if (platform::isMobile())
+        ui->syncFolderLabel->setText(tr("Send your rank card to friends and add theirs, or sign in under Profile → Account to compete online."));
     else
         ui->syncFolderLabel->setText(tr("Sync folder: %1 — share it over LAN or a cloud drive to compete with friends.")
                                          .arg(m_ctx->sync().backend() ? m_ctx->sync().backend()->location() : tr("none")));
