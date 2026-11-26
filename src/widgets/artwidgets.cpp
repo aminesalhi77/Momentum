@@ -1,5 +1,6 @@
 // src/widgets/artwidgets.cpp
 #include "artwidgets.h"
+#include "trophyfx.h"
 #include "achievements.h"
 #include "emblem.h"
 #include "leagues.h"
@@ -332,6 +333,7 @@ TrophyWidget::TrophyWidget(const QString &key, QWidget *parent) : QWidget(parent
 void TrophyWidget::setUnlocked(bool on, const QDateTime &when)
 {
     m_unlocked = on;
+    if (on) ensureTicking(true);
     m_cache = QPixmap();
     setToolTip(QStringLiteral("<b>%1</b><br>%2%3")
                    .arg(m_title.toHtmlEscaped(), trophyDescription(m_key).toHtmlEscaped(),
@@ -349,18 +351,16 @@ void TrophyWidget::ensureTicking(bool on)
         m_tick = connect(&AnimClock::instance(), &AnimClock::tick, this, [this](double t, double dt) {
             m_t = t;
             m_phase = std::fmod(m_phase + dt / 2.6, 1.0);
-            if (m_hover > 0.01 && !Theme::instance().reduceMotion()) m_spin += dt * 2 * M_PI / 2.2;
             if (m_shimmer >= 0) {
                 m_shimmer += dt / 1.1;
                 if (m_shimmer >= 0.4) m_shimmer = -1;
             }
             m_particles.step(dt);
-            update();
-            const bool idle = m_hover < 0.01 && m_shimmer < 0 && !m_particles.active() && m_appear >= 1.0 && !m_new;
-            if (idle) {
-                m_spin = 0;
-                QTimer::singleShot(0, this, [this] { ensureTicking(false); });
-            }
+            // unlocked trophies keep their light alive while they are on screen
+            if (!visibleRegion().isEmpty()) update();
+            const bool idle = (!m_unlocked || Theme::instance().reduceMotion()) && m_hover < 0.01 && m_shimmer < 0
+                              && !m_particles.active() && m_appear >= 1.0 && !m_new;
+            if (idle) QTimer::singleShot(0, this, [this] { ensureTicking(false); });
         });
     } else {
         disconnect(m_tick);
@@ -383,10 +383,10 @@ void TrophyWidget::playUnlock()
     m_new = true;
     m_cache = QPixmap();
     auto *a = new QPropertyAnimation(this, "appear", this);
-    a->setDuration(Theme::instance().animMs(950));
+    a->setDuration(Theme::instance().animMs(1200));
     a->setStartValue(0.0);
     a->setEndValue(1.0);
-    a->setEasingCurve(QEasingCurve::OutBack);
+    a->setEasingCurve(QEasingCurve::OutCubic);   // a fade with a light burst, no drop or bounce
     a->start(QAbstractAnimation::DeleteWhenStopped);
     const QRectF art = QRectF(rect()).adjusted(8, 4, -8, -36);
     m_particles.burst(art.center(), 46, {tok().accent, QColor(0xFDE68A), Qt::white, QColor(0xF472B6)}, 300, 360, -90, 2, 260);
@@ -407,24 +407,39 @@ void TrophyWidget::paintEvent(QPaintEvent *)
     p.drawRoundedRect(tile, 18, 18);
 
     const QRectF art = tile.adjusted(8, 6, -8, -36);
-    art::TrophyOptions o;
-    o.locked = !m_unlocked;
-    o.hover = m_hover;
-    o.spin = m_spin;
-    o.appear = m_appear;
-    const bool live = m_ticking && (m_hover > 0.01 || m_shimmer >= 0 || m_appear < 1.0 || m_new);
-    if (live) {
-        o.phase = m_shimmer >= 0 ? m_shimmer : m_phase;
-        art::paintTrophyByKey(&p, art, m_key, o);
-    } else {
-        const QSize want = art.size().toSize() * devicePixelRatioF();
-        if (m_cache.isNull() || m_cacheSize != want) {
-            m_cacheSize = want;
-            o.phase = 0.6;
-            m_cache = art::trophyPixmap(m_key, qMin(art.width(), art.height()), o, devicePixelRatioF());
-        }
-        const double side = qMin(art.width(), art.height());
-        p.drawPixmap(QPointF(art.center().x() - side / 2, art.center().y() - side / 2), m_cache);
+    const double side = qMin(art.width(), art.height());
+    const QRectF sq(art.center().x() - side / 2, art.center().y() - side / 2, side, side);
+    // The trophy itself never moves: light, glow and particles around it do (trophyfx.h).
+    const art::TrophyFxStyle fx = art::trophyFxStyle(m_key);
+    const bool motion = !Theme::instance().reduceMotion();
+    const double fxT = motion ? m_t : 1.0;
+    const double intensity = qMax(m_hover, m_new ? 0.6 : 0.0);
+    if (m_unlocked) {
+        p.save();
+        p.setClipRect(tile.adjusted(1, 1, -1, -1));
+        art::paintTrophyFxBack(&p, sq, fx, fxT, intensity);
+        p.restore();
+    }
+    const QSize want = art.size().toSize() * devicePixelRatioF();
+    if (m_cache.isNull() || m_cacheSize != want) {
+        m_cacheSize = want;
+        art::TrophyOptions o;
+        o.locked = !m_unlocked;
+        o.still = true;
+        o.phase = 0.6;
+        m_cache = art::trophyPixmap(m_key, int(side), o, devicePixelRatioF());
+    }
+    p.setOpacity(qBound(0.0, m_appear, 1.0));
+    p.drawPixmap(sq.topLeft(), m_cache);
+    p.setOpacity(1.0);
+    if (m_unlocked && motion) {
+        p.save();
+        p.setClipRect(tile.adjusted(1, 1, -1, -1));
+        art::paintTrophyFxFront(&p, sq, fx, fxT, intensity);
+        if (m_appear < 1.0) art::paintTrophyUnlockBurst(&p, sq.center(), side * 0.5, fx, m_appear * 1.4);
+        p.restore();
+    } else if (!m_unlocked) {
+        art::paintTrophyProgressRing(&p, sq.adjusted(side * 0.08, side * 0.08, -side * 0.08, -side * 0.08), m_progress, tok().accent);
     }
     m_particles.paint(&p);
 

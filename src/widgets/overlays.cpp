@@ -1,5 +1,6 @@
 // src/widgets/overlays.cpp
 #include "overlays.h"
+#include "trophyfx.h"
 #include "artwidgets.h"
 #include "avatar.h"
 #include "emblem.h"
@@ -259,10 +260,10 @@ void TrophyUnlockOverlay::next()
     m_particles.confetti(QRectF(0, 0, width(), height() * 0.3), 160,
                          {tok().accent, QColor(0xF472B6), QColor(0x60A5FA), QColor(0x34D399), QColor(0xFDE68A), Qt::white});
     auto *a = new QPropertyAnimation(this, "appear", this);
-    a->setDuration(Theme::instance().animMs(900));
+    a->setDuration(Theme::instance().animMs(1300));
     a->setStartValue(0.0);
     a->setEndValue(1.0);
-    a->setEasingCurve(QEasingCurve::OutBack);
+    a->setEasingCurve(QEasingCurve::OutCubic);
     a->start(QAbstractAnimation::DeleteWhenStopped);
     if (Theme::instance().reduceMotion()) m_appear = 1.0;
 }
@@ -280,12 +281,19 @@ void TrophyUnlockOverlay::paintEvent(QPaintEvent *)
     g.setColorAt(0, gc);
     g.setColorAt(1, Qt::transparent);
     p.fillRect(rect(), g);
+    // the trophy stays still: light floods in, a shockwave runs out, the trophy fades into view
     art::TrophyOptions o;
     o.phase = std::fmod(m_clock / 2.4, 1.0);
-    o.appear = qBound(0.0, m_appear, 1.2);
-    o.spin = (1.0 - qMin(1.0, m_appear)) * M_PI * 2;
+    o.still = true;
     const double ts = S * 0.42;
-    art::paintTrophyByKey(&p, QRectF(c.x() - ts / 2, c.y() - ts / 2, ts, ts), m_current, o);
+    const QRectF box(c.x() - ts / 2, c.y() - ts / 2, ts, ts);
+    const art::TrophyFxStyle fx = art::trophyFxStyle(m_current);
+    art::paintTrophyFxBack(&p, box, fx, m_clock, 1.0);
+    art::paintTrophyUnlockBurst(&p, c, ts * 0.5, fx, m_appear * 1.4);
+    p.setOpacity(qBound(0.0, m_appear * 1.6, 1.0));
+    art::paintTrophyByKey(&p, box, m_current, o);
+    p.setOpacity(1.0);
+    art::paintTrophyFxFront(&p, box, fx, m_clock, 1.0);
     m_particles.paint(&p);
     p.setOpacity(qBound(0.0, (m_appear - 0.4) / 0.6, 1.0));
     p.setFont(heavy(int(S * 0.026), QFont::Bold));

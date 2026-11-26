@@ -292,6 +292,13 @@ void TrophyRoomPage::refresh()
         const bool on = s.trophies.contains(t->key());
         t->setUnlocked(on, s.trophies.value(t->key()));
         if (on) ++unlocked;
+        // locked league trophies show how close you are (rank XP against the league's threshold)
+        double prog = -1;
+        if (!on && t->key().startsWith(QLatin1String("league:")))
+            for (int i = 0; i < Leagues::kCount; ++i)
+                if (Achievements::leagueTrophyKey(i) == t->key() && Leagues::at(i).threshold > 0)
+                    prog = qBound(0.0, double(s.rankXp) / double(Leagues::at(i).threshold), 1.0);
+        t->setProgress(prog);
     }
     ui->countLabel->setText(tr("%1 of %2 trophies unlocked").arg(unlocked).arg(m_tiles.size()));
     ui->progress->setMaximum(int(m_tiles.size()));

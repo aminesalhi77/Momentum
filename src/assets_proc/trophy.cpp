@@ -135,7 +135,7 @@ QPainterPath cupTrophy(QPainter *p, const League &l, const LeaguePalette &pal, c
         p->setBrush(pal.accent);
         p->drawPath(starPath(QPointF(0, top - 0.20), 6, 0.17, 0.08, -90 + o.phase * 60));
     } else if (l.family == F::Diamond) {
-        const double bob = 0.03 * std::sin(o.phase * 2 * M_PI);
+        const double bob = o.still ? 0.0 : 0.03 * std::sin(o.phase * 2 * M_PI);
         QPainterPath gem;
         gem.moveTo(-0.10, top - 0.30 + bob);
         gem.lineTo(0.10, top - 0.30 + bob);
@@ -156,7 +156,7 @@ QPainterPath statueTrophy(QPainter *p, const League &l, const LeaguePalette &pal
 {
     stem(p, pal, 0.18, 0.64, 0.06);
     // halo ring
-    const double bob = 0.035 * std::sin(o.phase * 2 * M_PI);
+    const double bob = o.still ? 0.0 : 0.035 * std::sin(o.phase * 2 * M_PI);
     QColor ring = pal.glow;
     ring.setAlphaF(o.locked ? 0.2 : 0.7);
     p->setPen(QPen(ring, 0.025));
@@ -387,8 +387,11 @@ void paintAchievementGlyph(QPainter *p, const QPointF &c, double s, AchievementI
     p->restore();
 }
 
-void paintLeagueTrophy(QPainter *p, const QRectF &r, int leagueIndex, const TrophyOptions &o)
+void paintLeagueTrophy(QPainter *p, const QRectF &r, int leagueIndex, const TrophyOptions &oIn)
 {
+    // still: the trophy never moves (no lift, bob, spin or drop-in); light and effects do the work
+    TrophyOptions o = oIn;
+    if (o.still) { o.hover = 0; o.spin = 0; o.appear = 1.0; }
     const League &l = Leagues::at(leagueIndex);
     LeaguePalette pal = o.locked ? greyPalette(l.palette) : l.palette;
     const double half = qMin(r.width(), r.height()) / 2.0;
@@ -396,7 +399,7 @@ void paintLeagueTrophy(QPainter *p, const QRectF &r, int leagueIndex, const Trop
     p->setRenderHint(QPainter::Antialiasing, true);
     p->translate(r.center());
     p->scale(half, half);
-    p->translate(0, -0.06 * o.hover - 0.025 * std::sin(o.phase * 2 * M_PI) * (o.locked ? 0 : 1));
+    p->translate(0, -0.06 * o.hover - 0.025 * std::sin(o.phase * 2 * M_PI) * (o.locked || o.still ? 0 : 1));
     if (o.appear < 1.0) {
         const double a = qBound(0.0, o.appear, 1.0);
         const double sc = 1.0 + 0.25 * std::sin(a * M_PI) * (1.0 - a) * 2.0;   // overshoot
@@ -470,8 +473,11 @@ void paintLeagueTrophy(QPainter *p, const QRectF &r, int leagueIndex, const Trop
     p->restore();
 }
 
-void paintAchievementTrophy(QPainter *p, const QRectF &r, const AchievementDef &a, const TrophyOptions &o)
+void paintAchievementTrophy(QPainter *p, const QRectF &r, const AchievementDef &a, const TrophyOptions &oIn)
 {
+    // still: the trophy never moves (no lift, bob, spin or drop-in); light and effects do the work
+    TrophyOptions o = oIn;
+    if (o.still) { o.hover = 0; o.spin = 0; o.appear = 1.0; }
     LeaguePalette pal = tierPalette(a.tier);
     if (o.locked) pal = greyPalette(pal);
     const double half = qMin(r.width(), r.height()) / 2.0;

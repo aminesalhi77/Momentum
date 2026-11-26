@@ -101,6 +101,8 @@ public:
     void setNew(bool n) { m_new = n; update(); }
     void shimmer();
     void playUnlock();
+    // locked trophies: how close (0..1) the user is; < 0 hides the ring
+    void setProgress(double p) { m_progress = p; update(); }
     double appear() const { return m_appear; }
     void setAppear(double a) { m_appear = a; update(); }
     QSize sizeHint() const override { return {150, 190}; }
@@ -116,7 +118,7 @@ private:
     void ensureTicking(bool on);
     QString m_key, m_title;
     bool m_unlocked = false, m_new = false, m_ticking = false;
-    double m_hover = 0, m_phase = 0.6, m_spin = 0, m_appear = 1.0, m_shimmer = -1, m_t = 0;
+    double m_hover = 0, m_phase = 0.6, m_spin = 0, m_appear = 1.0, m_shimmer = -1, m_t = 0, m_progress = -1;
     QVariantAnimation m_hoverAnim;
     QMetaObject::Connection m_tick;
     ParticleSystem m_particles;

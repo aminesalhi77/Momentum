@@ -101,6 +101,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         src/assets_proc/rigclips.h     src/assets_proc/rigclips.cpp
         src/assets_proc/rendered.h     src/assets_proc/rendered.cpp
         src/assets_proc/coach2d.h      src/assets_proc/coach2d.cpp
+        src/assets_proc/trophyfx.h     src/assets_proc/trophyfx.cpp
         src/assets_proc/resources.cpp)
     target_include_directories(momentum_art PUBLIC src/assets_proc)
     target_link_libraries(momentum_art PUBLIC momentum_core Qt6::Gui)
@@ -250,6 +251,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         # Contact sheet of the 2D coach across every exercise (review tool).
         add_executable(momentum_coachsheet tools/coachsheet.cpp)
         target_link_libraries(momentum_coachsheet PRIVATE momentum_art)
+        add_executable(momentum_fxsheet tools/fxsheet.cpp)
+        target_link_libraries(momentum_fxsheet PRIVATE momentum_art)
     endif()
 
     # ---------------------------------------------------------------- tests
