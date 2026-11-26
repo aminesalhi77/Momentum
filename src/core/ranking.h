@@ -79,4 +79,7 @@ StreakInfo computeStreak(QVector<QDate> activeDays, const QDate &today);
 
 int activeDaysInWindow(const QVector<QDate> &activeDays, const QDate &today, int window);
 
+// Days a freeze token covered (same rules as computeStreak), for the streak calendar.
+QVector<QDate> frozenDays(QVector<QDate> activeDays, const QDate &today);
+
 } // namespace mom

@@ -5,6 +5,8 @@
 
 #include <QDate>
 #include <QMap>
+#include <QDate>
+#include <QSet>
 #include <QWidget>
 
 namespace mom {
@@ -33,6 +35,23 @@ private:
     QString m_left, m_right;
     ParticleSystem m_particles;
     bool m_ticking = false;
+};
+
+// Month calendar of the streak: trained days (crimson + flame), days a freeze token covered
+// (ice blue), today ringed. Arrows at the top step through months.
+class StreakCalendar : public QWidget {
+    Q_OBJECT
+public:
+    explicit StreakCalendar(QWidget *parent = nullptr);
+    void setDays(const QSet<QDate> &trained, const QSet<QDate> &frozen);
+    void showMonth(const QDate &anyDayInMonth);
+    QSize sizeHint() const override { return {340, 360}; }
+protected:
+    void paintEvent(QPaintEvent *) override;
+    void mousePressEvent(QMouseEvent *e) override;
+private:
+    QSet<QDate> m_trained, m_frozen;
+    QDate m_month;
 };
 
 class StreakRing : public QWidget {

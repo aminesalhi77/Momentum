@@ -470,4 +470,106 @@ void LineChart::paintEvent(QPaintEvent *)
     }
 }
 
+// ================================================================ StreakCalendar
+
+StreakCalendar::StreakCalendar(QWidget *parent) : QWidget(parent)
+{
+    setMinimumSize(280, 300);
+    setAccessibleName(tr("Streak calendar"));
+    showMonth(QDate::currentDate());
+}
+
+void StreakCalendar::setDays(const QSet<QDate> &trained, const QSet<QDate> &frozen)
+{
+    m_trained = trained;
+    m_frozen = frozen;
+    update();
+}
+
+void StreakCalendar::showMonth(const QDate &d)
+{
+    m_month = QDate(d.year(), d.month(), 1);
+    int trained = 0, frozen = 0;
+    for (QDate x = m_month; x.month() == m_month.month(); x = x.addDays(1)) {
+        trained += m_trained.contains(x);
+        frozen += m_frozen.contains(x);
+    }
+    setAccessibleDescription(tr("%1: %2 training days, %3 covered by a freeze").arg(QLocale().toString(m_month, QStringLiteral("MMMM yyyy"))).arg(trained).arg(frozen));
+    update();
+}
+
+void StreakCalendar::mousePressEvent(QMouseEvent *e)
+{
+    if (e->position().y() > 44) return;
+    if (e->position().x() < 48) showMonth(m_month.addMonths(-1));
+    else if (e->position().x() > width() - 48 && m_month.addMonths(1) <= QDate::currentDate()) showMonth(m_month.addMonths(1));
+}
+
+void StreakCalendar::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const ThemeTokens &t = tok();
+    QFont f = font();
+    f.setPixelSize(Theme::instance().px(15));
+    f.setBold(true);
+    p.setFont(f);
+    p.setPen(t.text);
+    p.drawText(QRectF(0, 0, width(), 40), Qt::AlignCenter, QLocale().toString(m_month, QStringLiteral("MMMM yyyy")));
+    p.setPen(t.textMuted);
+    p.drawText(QRectF(8, 0, 40, 40), Qt::AlignCenter, QStringLiteral("‹"));
+    if (m_month.addMonths(1) <= QDate::currentDate()) p.drawText(QRectF(width() - 48, 0, 40, 40), Qt::AlignCenter, QStringLiteral("›"));
+    const double cw = width() / 7.0, top = 72, ch = qMin(cw, (height() - top - 30) / 6.0);
+    f.setPixelSize(Theme::instance().px(11));
+    p.setFont(f);
+    const QLocale loc;
+    for (int i = 0; i < 7; ++i)
+        p.drawText(QRectF(i * cw, 44, cw, 22), Qt::AlignCenter, loc.dayName(i + 1, QLocale::NarrowFormat));
+    const int offset = m_month.dayOfWeek() - 1;
+    const QDate today = QDate::currentDate();
+    f.setBold(false);
+    f.setPixelSize(Theme::instance().px(13));
+    p.setFont(f);
+    for (QDate d = m_month; d.month() == m_month.month(); d = d.addDays(1)) {
+        const int idx = offset + d.day() - 1;
+        const QRectF cell(idx % 7 * cw, top + idx / 7 * ch, cw, ch);
+        const QPointF c = cell.center();
+        const double r = qMin(cw, ch) * 0.40;
+        const bool trained = m_trained.contains(d), frozen = m_frozen.contains(d);
+        p.setPen(Qt::NoPen);
+        if (trained) {
+            p.setBrush(t.accent);
+            p.drawEllipse(c, r, r);
+            // tiny flame
+            QPainterPath fl;
+            fl.moveTo(c.x(), c.y() - r * 0.95);
+            fl.quadTo(c.x() + r * 0.45, c.y() - r * 0.5, c.x() + r * 0.15, c.y() - r * 0.25);
+            fl.quadTo(c.x(), c.y() - r * 0.4, c.x() - r * 0.15, c.y() - r * 0.25);
+            fl.quadTo(c.x() - r * 0.45, c.y() - r * 0.5, c.x(), c.y() - r * 0.95);
+            p.setBrush(QColor(0xFDE68A));
+            p.drawPath(fl);
+        } else if (frozen) {
+            p.setBrush(QColor(0x38BDF8));
+            p.drawEllipse(c, r, r);
+            p.setPen(QPen(Qt::white, 1.6));
+            for (int k = 0; k < 3; ++k) {   // snowflake
+                const double a = k * M_PI / 3;
+                p.drawLine(c + QPointF(std::cos(a), std::sin(a)) * r * 0.55, c - QPointF(std::cos(a), std::sin(a)) * r * 0.55);
+            }
+        }
+        if (d == today) {
+            p.setBrush(Qt::NoBrush);
+            p.setPen(QPen(t.text, 2));
+            p.drawEllipse(c, r + 3, r + 3);
+        }
+        p.setPen(trained || frozen ? QColor(Qt::white) : (d > today ? t.textFaint : t.textMuted));
+        p.drawText(cell.translated(0, trained || frozen ? r * 0.35 : 0), Qt::AlignCenter, QString::number(d.day()));
+    }
+    // legend
+    f.setPixelSize(Theme::instance().px(11));
+    p.setFont(f);
+    p.setPen(t.textMuted);
+    p.drawText(QRectF(0, height() - 24, width(), 22), Qt::AlignCenter, tr("● trained   ● freeze token used   ○ today"));
+}
+
 } // namespace mom

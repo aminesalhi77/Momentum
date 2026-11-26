@@ -27,6 +27,7 @@ private slots:
     void streakFreezeTokens();
     void streakBrokenWithoutTokens();
     void streakTodayStillOpen();
+    void frozenDaysMatchStreak();
     void decayGraceShieldAndCap();
     void questsAreDeterministic();
     void questEvaluation();
@@ -263,6 +264,19 @@ void TstRanking::overloadSuggestion()
     s = Progression::suggest(bench, last, Goal::Muscle);
     QCOMPARE(s.weightKg, 60.0);
     QCOMPARE(s.reps, 10);
+}
+
+void TstRanking::frozenDaysMatchStreak()
+{
+    const QDate d0(2026, 3, 2);
+    // trained on day 0, 1 and 3: day 2 was saved by the starting freeze token
+    const QVector<QDate> days{d0, d0.addDays(1), d0.addDays(3)};
+    const QVector<QDate> fz = frozenDays(days, d0.addDays(3));
+    QCOMPARE(fz.size(), 1);
+    QCOMPARE(fz.first(), d0.addDays(2));
+    QCOMPARE(computeStreak(days, d0.addDays(3)).freezesUsed, 1);
+    // a two-day gap with one token breaks the streak: nothing is frozen
+    QVERIFY(frozenDays({d0, d0.addDays(3)}, d0.addDays(3)).isEmpty());
 }
 
 QTEST_GUILESS_MAIN(TstRanking)

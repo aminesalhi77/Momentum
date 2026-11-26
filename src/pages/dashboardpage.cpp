@@ -8,6 +8,9 @@
 #include "portrait.h"
 #include "leagues.h"
 #include "theme.h"
+#include "ranking.h"
+#include "gauges.h"
+#include <QDialog>
 
 #include <QHBoxLayout>
 #include <QVBoxLayout>
@@ -64,6 +67,36 @@ DashboardPage::DashboardPage(AppContext *ctx, QWidget *parent) : QWidget(parent)
         h->addWidget(go);
         ui->contentLayout->insertWidget(ui->contentLayout->indexOf(ui->headerLayout) + 1, card);
         m_restCard = card;
+    }
+    {   // streak calendar: trained days and the days a freeze token saved
+        auto *cal = new RippleButton(tr("Calendar"), ui->streakCard);
+        cal->setProperty("kind", "chip");
+        cal->setAccessibleName(tr("Open the streak calendar"));
+        ui->streakLayout->addWidget(cal, 0, Qt::AlignHCenter);
+        connect(cal, &QPushButton::clicked, this, [this] {
+            const RankSnapshot &s = m_ctx->snapshot();
+            QSet<QDate> trained;
+            QVector<QDate> days;
+            for (const WorkoutSession &w : s.sessions) { trained.insert(w.startedAt.date()); days << w.startedAt.date(); }
+            const QVector<QDate> fz = frozenDays(days, QDate::currentDate());
+            QDialog dlg(this);
+            dlg.setWindowTitle(tr("Streak calendar"));
+            auto *l = new QVBoxLayout(&dlg);
+            auto *head = new QLabel(tr("<b>%1-day streak</b> · best %2 · %n freeze token(s) left", nullptr, s.streak.freezeTokens)
+                                        .arg(s.streak.current).arg(s.streak.best), &dlg);
+            head->setAlignment(Qt::AlignCenter);
+            l->addWidget(head);
+            auto *view = new StreakCalendar(&dlg);
+            view->setDays(trained, QSet<QDate>(fz.begin(), fz.end()));
+            l->addWidget(view, 1);
+            auto *hint = new QLabel(tr("A freeze token covers a missed day automatically. You earn one every 7 days in a row (max 3)."), &dlg);
+            hint->setWordWrap(true);
+            hint->setProperty("role", "faint");
+            l->addWidget(hint);
+            if (adaptive::compact()) dlg.setWindowState(Qt::WindowMaximized);
+            else dlg.resize(420, 520);
+            dlg.exec();
+        });
     }
     connect(ui->startGymButton, &QPushButton::clicked, this, [this] { emit startWorkout(TrainingMode::Gym); });
     connect(ui->startHomeButton, &QPushButton::clicked, this, [this] { emit startWorkout(TrainingMode::Home); });

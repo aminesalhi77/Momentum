@@ -103,6 +103,42 @@ RankingEngine::DecayResult RankingEngine::applyDecay(qint64 rankXp, const QDate 
     return r;
 }
 
+QVector<QDate> frozenDays(QVector<QDate> days, const QDate &today)
+{
+    QVector<QDate> out;
+    int tokens = RankingEngine::kStartFreezeTokens;
+    days.erase(std::remove_if(days.begin(), days.end(), [&](const QDate &d) { return !d.isValid() || d > today; }), days.end());
+    std::sort(days.begin(), days.end());
+    days.erase(std::unique(days.begin(), days.end()), days.end());
+    QDate prev;
+    int streak = 0;
+    for (const QDate &d : days) {
+        if (!prev.isValid()) {
+            streak = 1;
+        } else {
+            const int gap = int(prev.daysTo(d)) - 1;
+            if (gap <= 0) {
+                ++streak;
+            } else if (gap <= tokens) {
+                tokens -= gap;
+                for (int k = 1; k <= gap; ++k) out << prev.addDays(k);
+                ++streak;
+            } else {
+                streak = 1;
+            }
+        }
+        if (streak > 0 && streak % RankingEngine::kFreezeEveryDays == 0)
+            tokens = qMin(tokens + 1, RankingEngine::kMaxFreezeTokens);
+        prev = d;
+    }
+    if (prev.isValid()) {
+        const int missed = int(prev.daysTo(today)) - 1;
+        if (missed > 0 && missed <= tokens)
+            for (int k = 1; k <= missed; ++k) out << prev.addDays(k);
+    }
+    return out;
+}
+
 StreakInfo computeStreak(QVector<QDate> days, const QDate &today)
 {
     StreakInfo s;

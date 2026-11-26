@@ -24,6 +24,7 @@ class QGridLayout;
 namespace mom {
 
 class RigPlayer;
+class RigView;
 class RestTimerRing;
 class StarRating;
 class XpBar;
@@ -160,6 +161,10 @@ private:
     QPushButton *m_plates = nullptr;
     StarRating *m_form;
     RestTimerRing *m_rest;
+    RigView *m_nextPreview = nullptr;
+    QLabel *m_nextTitle = nullptr;
+    void showRest();
+    void endRest();
     QWidget *m_restPanel, *m_setPanel;
     int m_repCount = 0;
     bool m_holding = false;

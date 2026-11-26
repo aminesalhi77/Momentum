@@ -843,6 +843,18 @@ LivePage::LivePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
     m_rest = new RestTimerRing(m_restPanel);
     m_rest->setMinimumHeight(190);
     rp->addWidget(m_rest);
+    // up next: the coach already demonstrates the next set while you rest
+    rp->addWidget(label(tr("UP NEXT"), "eyebrow", m_restPanel), 0, Qt::AlignHCenter);
+    m_nextTitle = label(QString(), "title", m_restPanel);
+    m_nextTitle->setAlignment(Qt::AlignHCenter);
+    m_nextTitle->setWordWrap(true);
+    rp->addWidget(m_nextTitle);
+    m_nextPreview = new RigView(m_restPanel);
+    m_nextPreview->setCompact(true);
+    m_nextPreview->setMuscles(false);
+    m_nextPreview->setMinimumSize(200, 170);
+    m_nextPreview->setMaximumHeight(240);
+    rp->addWidget(m_nextPreview);
     auto *restBtns = new QHBoxLayout();
     m_addRest = button(tr("+15 s"), tr("Add 15 seconds"), m_restPanel, "chip");
     m_skipRest = button(tr("Skip rest"), tr("Start the next set now (S)"), m_restPanel, "chip");
@@ -918,8 +930,7 @@ LivePage::LivePage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_ctx(ct
                                                              : tr("Go!"));
             }
         }
-        m_restPanel->hide();
-        m_setPanel->show();
+        endRest();
         m_complete->setFocus();
     });
     connect(m_addRest, &QPushButton::clicked, this, [this] { m_rest->addSeconds(15); });
@@ -951,8 +962,7 @@ void LivePage::keyPressEvent(QKeyEvent *e)
 void LivePage::begin()
 {
     m_finishing = false;
-    m_restPanel->hide();
-    m_setPanel->show();
+    endRest();
     loadCurrent();
     setFocus();
 }
@@ -1048,9 +1058,39 @@ void LivePage::completeSet()
         m_finish->style()->polish(m_finish);
         return;
     }
+    showRest();
+}
+
+// Rest takes over the screen on phones: big countdown ring, then the next set's coach preview.
+void LivePage::showRest()
+{
+    const ActiveWorkout &w = m_ctx->workouts().current();
+    if (w.isValid() && !w.plan.isEmpty()) {
+        const int i = qBound(0, w.currentItem, int(w.plan.size()) - 1);
+        const PlanItem &p = w.plan[i];
+        const Exercise e = m_ctx->snapshot().exById.value(p.exerciseId);
+        const QString load = p.weightKg > 0 ? tr(" @ %1 kg").arg(p.weightKg) : QString();
+        m_nextTitle->setText(tr("%1 · set %2 of %3 · %4 %5%6").arg(e.name).arg(setsDoneFor(i) + 1).arg(p.sets).arg(p.reps)
+                                 .arg(e.timed ? tr("s") : tr("reps"), load));
+        m_nextPreview->setExercise(e);
+        m_nextPreview->setPlaying(true);
+    }
     m_setPanel->hide();
+    if (adaptive::compact()) {
+        m_player->hide();
+        m_rest->setMinimumHeight(260);
+    }
     m_restPanel->show();
     m_rest->start(m_ctx->settings().restSeconds());
+}
+
+void LivePage::endRest()
+{
+    m_restPanel->hide();
+    m_nextPreview->setPlaying(false);
+    m_player->show();
+    m_rest->setMinimumHeight(190);
+    m_setPanel->show();
 }
 
 void LivePage::finishWorkout()
