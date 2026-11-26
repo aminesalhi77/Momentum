@@ -1,10 +1,13 @@
-// src/pages/avatareditor.h — avatar customisation: skin, eyes, hair style + colour, beard,
-// glasses, height, weight, outfit (+ colour) and pose, with a live animated preview.
-// Rank-locked outfits and poses show the league that unlocks them.
+// src/pages/avatareditor.h — portrait customisation: character (species), colours and items
+// (hair, beard, headwear, eyewear, face paint, neckwear, background) as live thumbnails.
+// Items your league hasn't unlocked yet are dimmed with the league that unlocks them.
 #pragma once
 
 #include "models.h"
 
+#include <QAbstractButton>
+#include <QPixmap>
+#include <QTimer>
 #include <QWidget>
 
 class QButtonGroup;
@@ -28,6 +31,19 @@ private:
     QButtonGroup *m_group;
 };
 
+// A portrait thumbnail you can pick (locked ones are dimmed with a padlock).
+class PortraitChoice : public QAbstractButton {
+    Q_OBJECT
+public:
+    explicit PortraitChoice(QWidget *parent = nullptr);
+    void setPicture(const QPixmap &pm, bool locked, const QString &tip);
+protected:
+    void paintEvent(QPaintEvent *) override;
+private:
+    QPixmap m_pm;
+    bool m_locked = false;
+};
+
 class AvatarEditor : public QWidget {
     Q_OBJECT
 public:
@@ -40,13 +56,17 @@ signals:
 private:
     void sync();
     void emitChange();
+    void refreshThumbnails();
+    struct Row { QWidget *title = nullptr, *strip = nullptr; };
     AvatarLook m_look;
     int m_league = 0;
     AvatarWidget *m_preview;
+    QLabel *m_unlockHint;
     SwatchRow *m_skin, *m_eyes, *m_hairColor, *m_outfitColor;
-    QComboBox *m_hairStyle, *m_beard, *m_glasses, *m_outfit, *m_pose;
-    QSlider *m_height, *m_weight;
-    QLabel *m_heightLabel, *m_weightLabel, *m_bmiLabel;
+    QButtonGroup *m_groups[8] = {};
+    QVector<PortraitChoice *> m_tiles[8];
+    Row m_rows[8];
+    QTimer m_thumbTimer;
     bool m_syncing = false;
 };
 

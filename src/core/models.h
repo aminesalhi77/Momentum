@@ -89,6 +89,12 @@ struct AvatarLook {
     double weightKg = 78.0;            // 45..150, with height → body fat
     int outfitId = 0;                  // unlocked per league family
     int outfitColor = 0;               // 0..5 fabric colours
+    // portrait (portrait.h): species and the items worn; unlocks are checked by evolveLook()
+    int species = 0;                   // 0 human … 15 alien
+    int headwear = 0;
+    int facePaint = 0;
+    int neckwear = 0;
+    int background = 0;
     // derived from rank (persisted so rank cards / friends render the same avatar)
     int muscleDefLevel = 0;            // 0..5
     int auraLevel = 0;                 // 0..4

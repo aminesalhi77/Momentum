@@ -214,9 +214,9 @@ void EmblemWidget::mousePressEvent(QMouseEvent *)
 
 AvatarWidget::AvatarWidget(QWidget *parent) : QWidget(parent)
 {
-    setMinimumSize(120, 200);
+    setMinimumSize(96, 96);
     setCursor(Qt::PointingHandCursor);
-    setToolTip(tr("Your avatar — it grows with your rank. Click to flex."));
+    setToolTip(tr("Your portrait — new characters and items unlock as you rank up."));
     setAccessibleName(tr("Avatar"));
     setAccessibleDescription(toolTip());
     AnimClock::instance().subscribe(this);
@@ -300,19 +300,7 @@ void AvatarWidget::paintEvent(QPaintEvent *)
 
 void AvatarWidget::mousePressEvent(QMouseEvent *)
 {
-    if (!m_interactive) return;
-    // quick emote: hit the best unlocked flex for a moment, then return
-    const int base = m_spec.poseOverride >= 0 ? m_spec.poseOverride : m_spec.look.poseId;
-    const int flex = qMax(3, qMin(4, art::maxPoseForLeague(m_spec.leagueIndex)));
-    const int target = (art::maxPoseForLeague(m_spec.leagueIndex) >= 3) ? flex : 2;
-    m_from = base;
-    m_spec.poseOverride = target;
-    blendTo(target, 420);
-    QTimer::singleShot(Theme::instance().animMs(1600) + 1, this, [this, base] {
-        m_from = m_spec.poseOverride;
-        m_spec.poseOverride = base == m_spec.look.poseId ? -1 : base;
-        blendTo(base, 600);
-    });
+    if (m_interactive) playCelebrate();   // a quick fired-up grin
 }
 
 // ================================================================ TrophyWidget

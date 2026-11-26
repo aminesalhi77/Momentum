@@ -1,7 +1,7 @@
 // src/pages/avatareditor.cpp
 #include "avatareditor.h"
 #include "fx.h"
-#include "rendered.h"
+#include "portrait.h"
 #include "artwidgets.h"
 #include "avatar.h"
 #include "leagues.h"
@@ -17,6 +17,8 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QStandardItemModel>
+#include <QGridLayout>
+#include <QScrollArea>
 #include <QVBoxLayout>
 
 namespace mom {
@@ -53,24 +55,6 @@ private:
     QColor m_c;
 };
 
-QComboBox *combo(QWidget *parent, const QString &tip)
-{
-    auto *c = new QComboBox(parent);
-    c->setToolTip(tip);
-    c->setAccessibleName(tip);
-    return c;
-}
-
-void lockItem(QComboBox *c, int row, bool locked, const QString &why)
-{
-    auto *model = qobject_cast<QStandardItemModel *>(c->model());
-    if (!model) return;
-    QStandardItem *it = model->item(row);
-    it->setEnabled(!locked);
-    it->setToolTip(locked ? why : QString());
-    if (locked && !it->text().startsWith(QStringLiteral("🔒"))) it->setText(QStringLiteral("🔒 ") + it->text());
-    if (!locked && it->text().startsWith(QStringLiteral("🔒 "))) it->setText(it->text().mid(3));
-}
 } // namespace
 
 SwatchRow::SwatchRow(const QVector<QColor> &colors, const QStringList &names, QWidget *parent) : QWidget(parent)
@@ -98,6 +82,81 @@ void SwatchRow::setValue(int i)
     if (auto *b = m_group->button(i)) b->setChecked(true);
 }
 
+
+// ---------------------------------------------------------------- portrait choice tile
+
+PortraitChoice::PortraitChoice(QWidget *parent) : QAbstractButton(parent)
+{
+    setCheckable(true);
+    setFixedSize(64, 64);
+    setCursor(Qt::PointingHandCursor);
+    setFocusPolicy(Qt::StrongFocus);
+}
+
+void PortraitChoice::setPicture(const QPixmap &pm, bool locked, const QString &tip)
+{
+    m_pm = pm;
+    m_locked = locked;
+    setToolTip(tip);
+    setAccessibleName(tip);
+    setEnabled(!locked);
+    update();
+}
+
+void PortraitChoice::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRectF r = QRectF(rect()).adjusted(3, 3, -3, -3);
+    if (m_locked) p.setOpacity(0.35);
+    p.drawPixmap(r.topLeft(), m_pm);
+    p.setOpacity(1.0);
+    if (m_locked) {   // padlock
+        const QPointF c = r.center();
+        p.setPen(QPen(Qt::white, 2.4));
+        p.setBrush(Qt::NoBrush);
+        p.drawArc(QRectF(c.x() - 7, c.y() - 13, 14, 16), 0, 180 * 16);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Qt::white);
+        p.drawRoundedRect(QRectF(c.x() - 10, c.y() - 5, 20, 15), 3, 3);
+    }
+    if (isChecked() || hasFocus()) {
+        p.setPen(QPen(hasFocus() ? tok().focus : tok().accent, 3));
+        p.setBrush(Qt::NoBrush);
+        p.drawEllipse(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5));
+    }
+}
+
+// ---------------------------------------------------------------- editor
+
+namespace {
+const art::PortraitSlot kItemSlots[] = {art::PortraitSlot::Hair, art::PortraitSlot::Beard, art::PortraitSlot::Headwear,
+                                        art::PortraitSlot::Eyewear, art::PortraitSlot::FacePaint, art::PortraitSlot::Neckwear,
+                                        art::PortraitSlot::Background};
+
+int &field(AvatarLook &l, art::PortraitSlot s)
+{
+    switch (s) {
+    case art::PortraitSlot::Species: return l.species;
+    case art::PortraitSlot::Headwear: return l.headwear;
+    case art::PortraitSlot::Eyewear: return l.glasses;
+    case art::PortraitSlot::FacePaint: return l.facePaint;
+    case art::PortraitSlot::Neckwear: return l.neckwear;
+    case art::PortraitSlot::Background: return l.background;
+    case art::PortraitSlot::Hair: return l.hairStyle;
+    case art::PortraitSlot::Beard: return l.beard;
+    }
+    return l.species;
+}
+
+QLabel *eyebrow(const QString &t, QWidget *parent)
+{
+    auto *l = new QLabel(t, parent);
+    l->setProperty("role", "eyebrow");
+    return l;
+}
+} // namespace
+
 AvatarEditor::AvatarEditor(QWidget *parent) : QWidget(parent)
 {
     auto *root = new QHBoxLayout(this);
@@ -105,107 +164,121 @@ AvatarEditor::AvatarEditor(QWidget *parent) : QWidget(parent)
     root->setSpacing(ThemeTokens::s5);
     root->setContentsMargins(0, 0, 0, 0);
 
+    auto *left = new QVBoxLayout();
     m_preview = new AvatarWidget(this);
-    m_preview->setMinimumSize(240, 380);
-    root->addWidget(m_preview, 4);
+    m_preview->setMinimumSize(200, 200);
+    m_preview->setMaximumSize(320, 320);
+    left->addWidget(m_preview, 0, Qt::AlignHCenter);
+    m_unlockHint = new QLabel(this);
+    m_unlockHint->setProperty("role", "faint");
+    m_unlockHint->setWordWrap(true);
+    m_unlockHint->setAlignment(Qt::AlignHCenter);
+    left->addWidget(m_unlockHint);
+    left->addStretch(1);
+    root->addLayout(left, 2);
 
+    auto *right = new QVBoxLayout();
+    right->setSpacing(ThemeTokens::s2);
+
+    // character grid
+    right->addWidget(eyebrow(tr("CHARACTER"), this));
+    auto *gridHost = new QWidget(this);
+    auto *grid = new QGridLayout(gridHost);
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setSpacing(6);
+    m_groups[int(art::PortraitSlot::Species)] = new QButtonGroup(this);
+    for (int i = 0; i < art::slotCount(art::PortraitSlot::Species); ++i) {
+        auto *b = new PortraitChoice(gridHost);
+        m_groups[int(art::PortraitSlot::Species)]->addButton(b, i);
+        grid->addWidget(b, i / 8, i % 8);
+        m_tiles[int(art::PortraitSlot::Species)] << b;
+    }
+    grid->setColumnStretch(8, 1);
+    auto *gridScroll = new QScrollArea(this);   // two rows of 8; scrolls sideways on phones
+    gridScroll->setWidget(gridHost);
+    gridScroll->setWidgetResizable(true);
+    gridScroll->setFrameShape(QFrame::NoFrame);
+    gridScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    gridScroll->setFixedHeight(2 * 64 + 6 + 18);
+    gridScroll->viewport()->setAutoFillBackground(false);
+    gridHost->setAutoFillBackground(false);
+    right->addWidget(gridScroll);
+
+    // colours
+    right->addWidget(eyebrow(tr("COLOURS"), this));
     auto *form = new QFormLayout();
-    form->setVerticalSpacing(10);
-    form->setHorizontalSpacing(16);
-    root->addLayout(form, 6);
-
-    QVector<QColor> skins, eyes, hairs, fabrics;
-    for (int i = 0; i < art::skinToneCount(); ++i) skins << art::skinColor(i);
-    QStringList eyeNames;
+    form->setHorizontalSpacing(ThemeTokens::s3);
+    QVector<QColor> skins, eyes, hairs, shirts;
+    QStringList skinNames, eyeNames, hairNames, shirtNames;
+    for (int i = 0; i < art::skinToneCount(); ++i) { skins << art::skinColor(i); skinNames << tr("Skin tone %1").arg(i + 1); }
     for (int i = 0; i < art::eyeColorCount(); ++i) { eyes << art::eyeColor(i); eyeNames << art::eyeColorName(i); }
-    for (int i = 0; i < art::hairColorCount(); ++i) hairs << art::hairColor(i);
-    for (int i = 0; i < 6; ++i) fabrics << art::outfitBaseColor(i).lighter(140);
-    QStringList skinNames;
-    for (int i = 0; i < skins.size(); ++i) skinNames << tr("Skin tone %1").arg(i + 1);
-    QStringList hairNames;
-    for (int i = 0; i < hairs.size(); ++i) hairNames << tr("Hair colour %1").arg(i + 1);
-
+    for (int i = 0; i < art::hairColorCount(); ++i) { hairs << art::hairColor(i); hairNames << tr("Hair colour %1").arg(i + 1); }
+    const QStringList fabric{tr("Slate"), tr("Red"), tr("Blue"), tr("Green"), tr("Violet"), tr("Midnight")};
+    for (int i = 0; i < 6; ++i) { shirts << art::outfitBaseColor(i); shirtNames << fabric.value(i); }
     m_skin = new SwatchRow(skins, skinNames, this);
     m_eyes = new SwatchRow(eyes, eyeNames, this);
     m_hairColor = new SwatchRow(hairs, hairNames, this);
-    m_outfitColor = new SwatchRow(fabrics, {tr("Slate"), tr("Red"), tr("Blue"), tr("Green"), tr("Violet"), tr("Midnight")}, this);
+    m_outfitColor = new SwatchRow(shirts, shirtNames, this);
+    form->addRow(tr("Skin / fur"), m_skin);
+    form->addRow(tr("Eyes"), m_eyes);
+    form->addRow(tr("Hair / mane"), m_hairColor);
+    form->addRow(tr("Shirt"), m_outfitColor);
+    right->addLayout(form);
 
-    m_hairStyle = combo(this, tr("Hair style"));
-    for (int i = 0; i < art::hairStyleCount(); ++i) m_hairStyle->addItem(art::hairStyleName(i));
-    m_beard = combo(this, tr("Facial hair"));
-    for (int i = 0; i < art::beardCount(); ++i) m_beard->addItem(art::beardName(i));
-    m_glasses = combo(this, tr("Glasses"));
-    for (int i = 0; i < art::glassesCount(); ++i) m_glasses->addItem(art::glassesName(i));
-    m_outfit = combo(this, tr("Outfit — new outfits unlock as you rank up"));
-    for (int i = 0; i < art::outfitCount(); ++i) m_outfit->addItem(art::outfitName(i));
-    m_pose = combo(this, tr("Pose — new poses unlock as you rank up"));
-    for (int i = 0; i < art::poseCount(); ++i) m_pose->addItem(art::poseName(i));
-
-    auto slider = [this](int lo, int hi, const QString &tip) {
-        auto *s = new QSlider(Qt::Horizontal, this);
-        s->setRange(lo, hi);
-        s->setToolTip(tip);
-        s->setAccessibleName(tip);
-        return s;
-    };
-    m_height = slider(150, 210, tr("Height (cm)"));
-    m_weight = slider(45, 150, tr("Weight (kg)"));
-    m_heightLabel = new QLabel(this);
-    m_weightLabel = new QLabel(this);
-    m_bmiLabel = new QLabel(this);
-    m_bmiLabel->setProperty("role", "faint");
-    auto row = [this](QSlider *s, QLabel *l) {
-        auto *w = new QWidget(this);
-        auto *h = new QHBoxLayout(w);
-        h->setContentsMargins(0, 0, 0, 0);
-        h->addWidget(s, 1);
-        l->setMinimumWidth(64);
-        h->addWidget(l);
-        return w;
-    };
-
-    auto *eyebrow = new QLabel(tr("BODY"), this);
-    eyebrow->setProperty("role", "eyebrow");
-    form->addRow(eyebrow);
-    form->addRow(tr("Skin"), m_skin);
-    form->addRow(tr("Height"), row(m_height, m_heightLabel));
-    form->addRow(tr("Weight"), row(m_weight, m_weightLabel));
-    form->addRow(QString(), m_bmiLabel);
-    if (art::hasRenderedAvatar()) {
-        // the 3D-rendered athlete has a sculpted head: face and hair options don't apply
-        for (QWidget *w : std::initializer_list<QWidget *>{m_eyes, m_hairStyle, m_hairColor, m_beard, m_glasses}) w->hide();
-    } else {
-        auto *face = new QLabel(tr("FACE & HAIR"), this);
-        face->setProperty("role", "eyebrow");
-        form->addRow(face);
-        form->addRow(tr("Eyes"), m_eyes);
-        form->addRow(tr("Hair"), m_hairStyle);
-        form->addRow(tr("Hair colour"), m_hairColor);
-        form->addRow(tr("Beard"), m_beard);
-        form->addRow(tr("Glasses"), m_glasses);
+    // item rows: a scrolling strip of live thumbnails per slot
+    for (art::PortraitSlot slot : kItemSlots) {
+        const int si = int(slot);
+        auto *title = eyebrow(art::slotName(slot).toUpper(), this);
+        right->addWidget(title);
+        auto *strip = new QWidget(this);
+        auto *row = new QHBoxLayout(strip);
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(4);
+        m_groups[si] = new QButtonGroup(this);
+        for (int i = 0; i < art::slotCount(slot); ++i) {
+            auto *b = new PortraitChoice(strip);
+            m_groups[si]->addButton(b, i);
+            row->addWidget(b);
+            m_tiles[si] << b;
+        }
+        row->addStretch();
+        auto *scroll = new QScrollArea(this);
+        scroll->setWidget(strip);
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        scroll->setFixedHeight(84);
+        scroll->viewport()->setAutoFillBackground(false);
+        strip->setAutoFillBackground(false);
+        right->addWidget(scroll);
+        m_rows[si] = {title, scroll};
     }
-    auto *style = new QLabel(tr("STYLE"), this);
-    style->setProperty("role", "eyebrow");
-    form->addRow(style);
-    form->addRow(tr("Outfit"), m_outfit);
-    form->addRow(tr("Fabric"), m_outfitColor);
-    form->addRow(tr("Pose"), m_pose);
+    right->addStretch(1);
+    root->addLayout(right, 5);
 
-    connect(m_skin, &SwatchRow::changed, this, [this](int v) { m_look.skinTone = v; emitChange(); });
-    connect(m_eyes, &SwatchRow::changed, this, [this](int v) { m_look.eyeColor = v; emitChange(); });
-    connect(m_hairColor, &SwatchRow::changed, this, [this](int v) { m_look.hairColor = v; emitChange(); });
-    connect(m_outfitColor, &SwatchRow::changed, this, [this](int v) { m_look.outfitColor = v; emitChange(); });
-    connect(m_hairStyle, &QComboBox::currentIndexChanged, this, [this](int v) { m_look.hairStyle = v; emitChange(); });
-    connect(m_beard, &QComboBox::currentIndexChanged, this, [this](int v) { m_look.beard = v; emitChange(); });
-    connect(m_glasses, &QComboBox::currentIndexChanged, this, [this](int v) { m_look.glasses = v; emitChange(); });
-    connect(m_outfit, &QComboBox::currentIndexChanged, this, [this](int v) { m_look.outfitId = v; emitChange(); });
-    connect(m_pose, &QComboBox::currentIndexChanged, this, [this](int v) {
-        m_look.poseId = v;
-        if (!m_syncing) m_preview->setPose(v);
-        emitChange();
-    });
-    connect(m_height, &QSlider::valueChanged, this, [this](int v) { m_look.heightCm = v; emitChange(); });
-    connect(m_weight, &QSlider::valueChanged, this, [this](int v) { m_look.weightKg = v; emitChange(); });
+    for (int si = 0; si < 8; ++si) {
+        if (!m_groups[si]) continue;
+        connect(m_groups[si], &QButtonGroup::idClicked, this, [this, si](int id) {
+            if (m_syncing) return;
+            field(m_look, art::PortraitSlot(si)) = id;
+            emitChange();
+        });
+    }
+    auto swatch = [this](SwatchRow *r, int AvatarLook::*member) {
+        connect(r, &SwatchRow::changed, this, [this, member](int i) {
+            if (m_syncing) return;
+            m_look.*member = i;
+            emitChange();
+        });
+    };
+    swatch(m_skin, &AvatarLook::skinTone);
+    swatch(m_eyes, &AvatarLook::eyeColor);
+    swatch(m_hairColor, &AvatarLook::hairColor);
+    swatch(m_outfitColor, &AvatarLook::outfitColor);
+    m_thumbTimer.setSingleShot(true);
+    m_thumbTimer.setInterval(60);
+    connect(&m_thumbTimer, &QTimer::timeout, this, &AvatarEditor::refreshThumbnails);
 }
 
 void AvatarEditor::setLook(const AvatarLook &look, int leagueIndex)
@@ -215,41 +288,58 @@ void AvatarEditor::setLook(const AvatarLook &look, int leagueIndex)
     sync();
 }
 
+void AvatarEditor::emitChange()
+{
+    m_preview->setLook(m_look, m_league);
+    sync();
+    emit lookChanged(m_look);
+}
+
 void AvatarEditor::sync()
 {
     m_syncing = true;
+    m_preview->setLook(m_look, m_league);
     m_skin->setValue(m_look.skinTone);
     m_eyes->setValue(m_look.eyeColor);
     m_hairColor->setValue(m_look.hairColor);
     m_outfitColor->setValue(m_look.outfitColor);
-    m_hairStyle->setCurrentIndex(m_look.hairStyle);
-    m_beard->setCurrentIndex(m_look.beard);
-    m_glasses->setCurrentIndex(m_look.glasses);
-    for (int i = 0; i < art::outfitCount(); ++i) {
-        const int need = art::outfitUnlockLeague(i);
-        lockItem(m_outfit, i, need > m_league, tr("Unlocks at %1").arg(Leagues::at(need).name()));
+    for (int si = 0; si < 8; ++si) {
+        if (!m_groups[si]) continue;
+        if (auto *b = m_groups[si]->button(field(m_look, art::PortraitSlot(si)))) b->setChecked(true);
+        if (m_rows[si].title) {
+            const bool on = art::slotApplies(art::PortraitSlot(si), m_look.species);
+            m_rows[si].title->setVisible(on);
+            m_rows[si].strip->setVisible(on);
+        }
     }
-    for (int i = 0; i < art::poseCount(); ++i) {
-        const int need = art::poseUnlockLeague(i);
-        lockItem(m_pose, i, need > m_league, tr("Unlocks at %1").arg(Leagues::at(need).name()));
-    }
-    m_outfit->setCurrentIndex(m_look.outfitId);
-    m_pose->setCurrentIndex(m_look.poseId);
-    m_height->setValue(int(m_look.heightCm));
-    m_weight->setValue(int(m_look.weightKg));
-    emitChange();           // refresh labels + preview, but don't report a user edit (would re-save in a loop)
     m_syncing = false;
+    m_thumbTimer.start();
 }
 
-void AvatarEditor::emitChange()
+void AvatarEditor::refreshThumbnails()
 {
-    m_heightLabel->setText(tr("%1 cm").arg(int(m_look.heightCm)));
-    m_weightLabel->setText(tr("%1 kg").arg(int(m_look.weightKg)));
-    const double h = m_look.heightCm / 100.0;
-    const double bmi = m_look.weightKg / (h * h);
-    m_bmiLabel->setText(tr("Build: BMI %1 · muscle definition comes from your league").arg(bmi, 0, 'f', 1));
-    m_preview->setLook(art::evolveLook(m_look, m_league), m_league);
-    if (!m_syncing) emit lookChanged(m_look);
+    const qreal dpr = devicePixelRatioF();
+    int nextUnlock = 1 << 30;
+    for (int si = 0; si < 8; ++si) {
+        const art::PortraitSlot slot = art::PortraitSlot(si);
+        for (int i = 0; i < m_tiles[si].size(); ++i) {
+            art::PortraitSpec ps;
+            ps.look = m_look;
+            field(ps.look, slot) = i;
+            ps.leagueIndex = m_league;
+            ps.frame = false;
+            ps.background = slot == art::PortraitSlot::Background;
+            const int unlock = art::slotUnlockLeague(slot, i);
+            const bool locked = unlock > m_league;
+            if (locked) nextUnlock = qMin(nextUnlock, unlock);
+            const QString name = art::slotItemName(slot, i);
+            m_tiles[si][i]->setPicture(art::portraitPixmap(ps, 58, dpr), locked,
+                                       locked ? tr("%1 — unlocks at %2").arg(name, Leagues::at(unlock).name()) : name);
+        }
+    }
+    m_unlockHint->setText(nextUnlock < Leagues::kCount
+                              ? tr("Next unlock at %1: new characters and gear arrive as you climb.").arg(Leagues::at(nextUnlock).name())
+                              : tr("Everything unlocked. Legendary."));
 }
 
 } // namespace mom

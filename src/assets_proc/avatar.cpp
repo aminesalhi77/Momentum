@@ -1,5 +1,6 @@
 // src/assets_proc/avatar.cpp
 #include "avatar.h"
+#include "portrait.h"
 #include "rendered.h"
 #include "artutil.h"
 #include "figure.h"
@@ -246,7 +247,7 @@ AvatarLook evolveLook(AvatarLook base, int leagueIndex)
     base.auraLevel = auraForLeague(leagueIndex);
     base.poseId = qBound(0, base.poseId, maxPoseForLeague(leagueIndex));
     if (outfitUnlockLeague(base.outfitId) > leagueIndex) base.outfitId = 0;
-    return base;
+    return clampPortrait(base, leagueIndex);
 }
 
 double bodyFat(const AvatarLook &l)
@@ -281,150 +282,19 @@ QColor outfitBaseColor(int i) { return QColor(kOutfitBase[qBound(0, i, 5)]); }
 
 void paintAvatar(QPainter *p, const QRectF &r, const AvatarSpec &s)
 {
-    const League &league = Leagues::at(s.leagueIndex);
-    const LeaguePalette &pal = league.palette;
-    const AvatarLook &lk = s.look;
-    const OutfitDef &od = kOutfits[qBound(0, lk.outfitId, outfitCount() - 1)];
-
-    // skeleton scaled by height; shoulders/hips widen with muscle + fat
-    RigDims dims;
-    rig_default_dims(&dims);
-    const double hs = qBound(150.0, lk.heightCm, 210.0) / 178.0;
-    const double fat = bodyFat(lk);
-    const double wsc = std::sqrt(hs) * (1.0 + 0.06 * fat) * (0.96 + 0.02 * lk.muscleDefLevel);
-    for (float *v : {&dims.trunk, &dims.upperArm, &dims.foreArm, &dims.thigh, &dims.shin, &dims.footFwd, &dims.footBack, &dims.ankleH})
-        *v = float(*v * hs);
-    dims.neck = float(dims.neck * std::sqrt(hs));
-    dims.headR = float(dims.headR * std::sqrt(hs) * 1.20);   // heroic proportions: slightly larger head
-    for (float *v : {&dims.shoulderHalf, &dims.hipHalf, &dims.chestHalfDepth, &dims.waistHalfDepth,
-                     &dims.torsoHalfWidthTop, &dims.torsoHalfWidthBottom})
-        *v = float(*v * wsc);
-
-    const int pose = s.poseOverride >= 0 ? s.poseOverride : lk.poseId;
-    RigPose rp = avatarPose(pose, s.phase, s.celebrate);
-    if (s.poseFrom >= 0 && s.poseBlend < 1.0) {
-        // joint-space blend between two poses (smoothstep), so pose changes animate
-        const RigPose from = avatarPose(s.poseFrom, s.phase, s.celebrate);
-        const double b = qBound(0.0, s.poseBlend, 1.0), e = b * b * (3 - 2 * b);
-        const float *pa = reinterpret_cast<const float *>(&from);
-        float *pb = reinterpret_cast<float *>(&rp);
-        for (int i = 0; i < RIG_POSE_FLOATS; ++i) pb[i] = float(pa[i] + (pb[i] - pa[i]) * e);
-    }
-    rp.footY[0] = rp.footY[1] = dims.ankleH;
-    RigSolveParams prm;
-    rig_default_params(&prm);
-    RigSkeleton sk;
-    rig_solve(&rp, &dims, RIG_ANCHOR_FEET, &prm, &sk);
-
-    // camera: fixed framing for a 2.10 m tall figure so height differences stay visible
-    const double frameH = 2.30;
-    const double scale = r.height() / frameH;
-    Projector pr;
-    pr.view = RIG_VIEW_FRONT;
-    pr.scale = scale;
-    pr.origin = QPointF(r.center().x(), r.bottom() - r.height() * 0.05);
-
-    p->save();
-    p->setRenderHint(QPainter::Antialiasing, true);
-    const double bodyH = (lk.heightCm / 100.0) * scale;
-    const QRectF bodyBox(pr.origin.x() - bodyH * 0.28, pr.origin.y() - bodyH, bodyH * 0.56, bodyH);
-
-    if (s.platform) {
-        const QPointF base = pr.origin + QPointF(0, 2);
-        QRadialGradient g(base, bodyH * 0.36);
-        QColor c = (lk.auraLevel > 0 && s.aura) ? pal.glow : QColor(0, 0, 0);
-        c.setAlphaF((lk.auraLevel > 0 && s.aura) ? 0.45 : 0.45);
-        g.setColorAt(0, c);
-        g.setColorAt(1, Qt::transparent);
-        p->setPen(Qt::NoPen);
-        p->setBrush(g);
-        p->drawEllipse(base, bodyH * 0.36, bodyH * 0.055);
-        QColor ring = pal.glow;
-        ring.setAlphaF(0.55 + 0.25 * std::sin(s.phase * 2 * M_PI));
-        p->setPen(QPen(ring, 1.4));
-        p->setBrush(Qt::NoBrush);
-        p->drawEllipse(base, bodyH * 0.22, bodyH * 0.030);
-    }
-    if (s.aura) paintAura(p, bodyBox, r, pal, lk.auraLevel, s.phase, s.celebrate);
-
-    if (hasRenderedAvatar()) {
-        // 3D-rendered athlete (tools/render/render_avatar.py), tinted live per body part
-        AvatarTint t;
-        t.skin = skinColor(lk.skinTone);
-        t.top = od.fixedColor ? QColor(od.fixedColor) : outfitBaseColor(lk.outfitColor);
-        t.topTrim = QColor(od.trim);
-        t.sleevesUpper = od.sleeves >= 1;
-        t.sleevesLower = od.sleeves >= 2;
-        t.bottom = t.top.darker(150);
-        t.longBottoms = od.fixedColor != 0;           // armour sets come with full leggings
-        t.shoes = QColor(0x1F2937);
-        t.definition = qBound(0, lk.muscleDefLevel, 5) / 5.0;
-        // the render frames 2.45 m with the floor at 94.9 % of the image height
-        const double ppm = r.height() / frameH;
-        const double imgH = 2.45 * ppm * hs;
-        const double imgW = imgH * 600.0 / 760.0;
-        // the image already scales with height; widen by fat / muscle, narrow back to sqrt(height)
-        const double widthK = (1.0 + 0.07 * fat) * (0.97 + 0.012 * lk.muscleDefLevel) / std::sqrt(hs);
-        const double breathe = 1.0 + 0.006 * std::sin(s.phase * 2 * M_PI);
-        const double hop = s.celebrate > 0 ? std::sin(qBound(0.0, s.celebrate, 1.0) * M_PI) : 0.0;
-        p->save();
-        p->translate(pr.origin.x(), pr.origin.y() - hop * 0.06 * bodyH);
-        p->scale(widthK * (1.0 + 0.03 * hop), breathe * (1.0 + 0.03 * hop));
-        const QRectF target(-imgW / 2, -imgH * 0.949, imgW, imgH);
-        auto drawPose = [&](int ps, double opacity) {
-            const QImage img = renderedAvatar(ps, t);
-            if (img.isNull() || opacity <= 0.01) return;
-            p->setOpacity(opacity);
-            drawArt(p, target, QStringLiteral("avatar:%1:%2:%3:%4:%5").arg(ps).arg(t.skin.rgba()).arg(t.top.rgba())
-                                   .arg(lk.outfitId).arg(lk.muscleDefLevel), img);
-        };
-        if (s.poseFrom >= 0 && s.poseBlend < 1.0 && s.poseFrom != pose) {
-            const double b = qBound(0.0, s.poseBlend, 1.0), e = b * b * (3 - 2 * b);
-            drawPose(s.poseFrom, 1.0 - e);
-            drawPose(pose, e);
-        } else {
-            drawPose(pose, 1.0);
-        }
-        p->setOpacity(1.0);
-        p->restore();
-        if (s.aura && lk.auraLevel >= 4) paintFrontShards(p, bodyBox, pal, s.phase);
-        p->restore();
-        return;
-    }
-
-    FigureStyle st;
-    st.skin = skinColor(lk.skinTone);
-    st.muscleDef = lk.muscleDefLevel;
-    st.fat = fat;
-    st.eye = eyeColor(lk.eyeColor);
-    st.glasses = lk.glasses;
-    st.beard = lk.beard;
-    st.hairStyle = lk.hairStyle;
-    st.hair = hairColor(lk.hairColor);
-    // natural blink every ~3.7 s, lasting ~130 ms
-    const double bt = std::fmod(s.time, 3.7);
-    st.blink = bt < 0.13 ? std::abs(bt - 0.065) / 0.065 : 1.0;
-    st.smile = 0.15 + 0.5 * (s.leagueIndex / 54.0) + 0.6 * s.celebrate;
-    st.shirt = true;
-    st.sleeves = od.sleeves;
-    st.top = od.fixedColor ? QColor(od.fixedColor) : outfitBaseColor(lk.outfitColor);
-    st.bottom = st.top.darker(150);
-    st.shoe = QColor(0x1F2937);
-    st.trim = QColor(od.trim);
-    st.pattern = od.pattern;
-    st.shoulderPads = od.shoulderPads;
-    st.belt = od.belt;
-    st.wristbands = od.wristbands;
-    st.rim = pal.glow;
-    st.rimStrength = 0.30 + 0.10 * lk.auraLevel + 0.3 * s.celebrate;
-
-    QVector<DrawItem> items;
-    buildFigure(items, pr, sk, dims, st);
-    std::stable_sort(items.begin(), items.end(), [](const DrawItem &a, const DrawItem &b) { return a.depth < b.depth; });
-    for (const DrawItem &it : items) it.draw(p);
-
-    if (s.aura && lk.auraLevel >= 4) paintFrontShards(p, bodyBox, pal, s.phase);
-    p->restore();
+    // The avatar is now a portrait (portrait.h): head and shoulders in a league frame.
+    // Tall boxes keep the portrait square near the top; a celebration pops it a little.
+    PortraitSpec ps;
+    ps.look = s.look;
+    ps.leagueIndex = s.leagueIndex;
+    ps.time = s.time;
+    ps.mood = s.celebrate > 0.3 ? PortraitMood::FiredUp : PortraitMood(qBound(0, s.mood, 3));
+    ps.background = true;
+    const double side = qMin(r.width(), r.height());
+    const double grow = 1.0 + 0.06 * std::sin(qBound(0.0, s.celebrate, 1.0) * M_PI);
+    const QPointF c(r.center().x(), r.top() + side / 2 + (r.height() - side) * 0.25);
+    const double d = side * grow;
+    paintPortrait(p, QRectF(c.x() - d / 2, c.y() - d / 2, d, d), ps);
 }
 
 QPixmap avatarPixmap(const AvatarSpec &s, const QSize &size, qreal dpr)

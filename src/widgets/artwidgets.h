@@ -72,12 +72,13 @@ public:
     void previewPose(int poseId);              // editor: override pose with a blend
     void setAuraVisible(bool on) { m_aura = on; update(); }
     void setInteractive(bool on) { m_interactive = on; }
+    void setMood(int mood) { m_spec.mood = mood; update(); }
     void playCelebrate();
     double celebrate() const { return m_celebrate; }
     void setCelebrate(double c) { m_celebrate = c; update(); }
     double poseBlend() const { return m_blend; }
     void setPoseBlend(double b) { m_blend = b; update(); }
-    QSize sizeHint() const override { return {220, 360}; }
+    QSize sizeHint() const override { return {220, 220}; }
 protected:
     void paintEvent(QPaintEvent *) override;
     void mousePressEvent(QMouseEvent *) override;

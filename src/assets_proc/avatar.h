@@ -24,6 +24,7 @@ struct AvatarSpec {
     int poseOverride = -1;       // editor preview of a specific pose
     int poseFrom = -1;           // animated pose change: blend from this pose …
     double poseBlend = 1.0;      // … 0 = poseFrom, 1 = target pose
+    int mood = 0;                // portrait mood (portrait.h PortraitMood)
 };
 
 void paintAvatar(QPainter *p, const QRectF &r, const AvatarSpec &s);

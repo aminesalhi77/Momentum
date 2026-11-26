@@ -5,6 +5,7 @@
 #include "fx.h"
 #include "ui_dashboard.h"
 #include "avatar.h"
+#include "portrait.h"
 #include "leagues.h"
 #include "theme.h"
 
@@ -93,7 +94,10 @@ void DashboardPage::resizeEvent(QResizeEvent *e)
     QWidget::resizeEvent(e);
     // phone: the banner keeps emblem + league side by side, the avatar lives on the Profile tab
     const bool narrow = width() < 640;
+    // phone: the banner keeps emblem + league; the portrait lives on Profile
     ui->avatar->setVisible(!narrow);
+    ui->avatar->setMinimumSize(150, 150);
+    ui->avatar->setMaximumSize(230, 230);
     ui->editAvatarButton->setVisible(!narrow);
     const int em = narrow ? 96 : 190;
     ui->emblem->setMinimumSize(em, em);
@@ -240,6 +244,10 @@ void DashboardPage::refresh()
                                                  : tr("Train today to keep it alive · %1 to the next freeze token").arg(s.streak.daysToNextToken));
 
     ui->avatar->setLook(s.profile.look, s.leagueIndex);
+    {   // the portrait's face follows how you're doing
+        const int idle = s.streak.lastActive.isValid() ? int(s.streak.lastActive.daysTo(QDate::currentDate())) : 0;
+        ui->avatar->setMood(int(art::moodFor(s.streak.current, s.streak.activeToday, s.decayLost > 0 || idle > 14)));
+    }
 
     // quests
     clearLayout(ui->questsLayout);

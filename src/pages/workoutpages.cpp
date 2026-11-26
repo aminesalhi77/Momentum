@@ -1200,8 +1200,9 @@ SummaryPage::SummaryPage(AppContext *ctx, QWidget *parent) : QWidget(parent), m_
     left->addLayout(btns);
     root->addLayout(left, 3);
     m_avatar = new AvatarWidget(this);
-    m_avatar->setMinimumSize(260, 420);
-    root->addWidget(m_avatar, 2);
+    m_avatar->setMinimumSize(180, 180);
+    m_avatar->setMaximumSize(300, 300);
+    root->addWidget(m_avatar, 2, Qt::AlignCenter);
     connect(done, &QPushButton::clicked, this, &SummaryPage::done);
     connect(share, &QPushButton::clicked, this, &SummaryPage::exportRankCard);
 }
