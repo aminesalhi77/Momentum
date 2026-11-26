@@ -189,10 +189,7 @@ void ExerciseCard::paintEvent(QPaintEvent *)
     const QRectF art(r.left(), r.top(), r.width(), r.height() * 0.62);
     p.save();
     p.setClipPath(clip);
-    QRadialGradient bg(art.center(), art.width() * 0.7);
-    bg.setColorAt(0, QColor(0x1E293B));
-    bg.setColorAt(1, QColor(0x0B1120));
-    p.fillRect(art, bg);
+    p.fillRect(art, Qt::white);
     if (m_hover && m_live) {
         art::RigRenderOptions o;
         o.view = m_live->rig()->preferredView;

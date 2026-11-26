@@ -513,8 +513,8 @@ SettingsPage::SettingsPage(AppContext *ctx, QWidget *parent) : QWidget(parent), 
     });
     connect(ui->restSpin, &QSpinBox::valueChanged, &s, &AppSettings::setRestSeconds);
     connect(ui->previewAvatarCheck, &QCheckBox::toggled, &s, &AppSettings::setPreviewUsesAvatar);
-    if (art::RigClips::instance().has(QStringLiteral("barbell_squat"))) {
-        // previews are pre-rendered 3D clips of the studio athlete: the avatar option doesn't apply
+    {
+        // exercise previews always show the Momentum coach: the avatar option doesn't apply
         ui->previewLabel->hide();
         ui->previewAvatarCheck->hide();
         // drop the whole form row so wrapped (phone) layouts don't leave an overlapping gap

@@ -3,6 +3,7 @@
 #include "avatar.h"
 #include "figure.h"
 #include "rigclips.h"
+#include "coach2d.h"
 
 #include <QPainterPath>
 #include <QtMath>
@@ -280,6 +281,20 @@ void RigRenderer::paintClip(QPainter *p, const QRectF &r, float phase, const Rig
 void RigRenderer::paint(QPainter *p, const QRectF &r, float phase, const RigRenderOptions &o)
 {
     if (!m_rig) setExercise(&PoseLibrary::fallback(), 0, 0);
+    if (o.coach) {
+        CoachScene sc;
+        sc.view = o.view;
+        sc.props = o.props;
+        sc.background = o.background;
+        sc.skeleton = o.skeleton;
+        if (o.muscles) {
+            sc.primary = m_primary;
+            sc.secondary = m_secondary;
+            sc.pulse = 0.5 + 0.5 * std::sin(phase * 2 * M_PI * 2);
+        }
+        paintCoach(p, r, *m_rig, phase, sc);
+        return;
+    }
     if (o.clips && hasClip()) {
         paintClip(p, r, phase, o);
         return;

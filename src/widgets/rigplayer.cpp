@@ -78,16 +78,11 @@ void RigView::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::Antialiasing);
     const ThemeTokens &t = tok();
     const QRectF r = rect();
-    // studio backdrop: spotlight + vignette
-    QRadialGradient spot(QPointF(r.center().x(), r.height() * 0.38), r.width() * 0.75);
-    spot.setColorAt(0, Theme::instance().mode() == Theme::Mode::Light ? QColor(0x334155) : QColor(0x1E293B));
-    spot.setColorAt(1, Theme::instance().mode() == Theme::Mode::Light ? QColor(0x0F172A) : QColor(0x060B16));
-    if (!m_compact) {
-        QPainterPath clip;
-        clip.addRoundedRect(r, 20, 20);
-        p.setClipPath(clip);
-    }
-    p.fillRect(r, spot);
+    // the coach lives on a clean white card (he paints it himself)
+    QPainterPath clip;
+    clip.addRoundedRect(r, m_compact ? 16 : 20, m_compact ? 16 : 20);
+    p.setClipPath(clip);
+    p.fillRect(r, Qt::white);
     p.save();
     p.translate(r.center().x(), 0);
     p.scale(qMax(0.02, m_flip), 1.0);
@@ -99,7 +94,7 @@ void RigView::paintEvent(QPaintEvent *)
         f.setPixelSize(Theme::instance().px(11));
         f.setBold(true);
         p.setFont(f);
-        p.setPen(QColor(255, 255, 255, 140));
+        p.setPen(QColor(0x9CA3AF));
         p.drawText(r.adjusted(14, 10, -14, -10), Qt::AlignTop | Qt::AlignRight,
                    m_view == 0 ? tr("ANGLE VIEW") : tr("FRONT VIEW"));
         if (!m_playing) p.drawText(r.adjusted(14, 10, -14, -10), Qt::AlignTop | Qt::AlignLeft, tr("PAUSED"));

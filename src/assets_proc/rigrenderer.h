@@ -19,7 +19,9 @@ struct RigRenderOptions {
     bool useAvatar = false;          // render the user's avatar instead of the studio mannequin
     AvatarLook look;
     QColor rim = QColor(0x93C5FD);
-    bool clips = true;               // use the pre-rendered 3D clip when the pose has one
+    bool clips = false;              // legacy pre-rendered 3D clips (no longer bundled)
+    bool coach = true;               // the 2D illustrated coach (coach2d.h) on a white card
+    bool background = true;          // coach: paint the white card behind him
 };
 
 class RigRenderer {

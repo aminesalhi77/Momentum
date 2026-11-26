@@ -98,6 +98,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         src/assets_proc/rigrenderer.h  src/assets_proc/rigrenderer.cpp
         src/assets_proc/rigclips.h     src/assets_proc/rigclips.cpp
         src/assets_proc/rendered.h     src/assets_proc/rendered.cpp
+        src/assets_proc/coach2d.h      src/assets_proc/coach2d.cpp
         src/assets_proc/resources.cpp)
     target_include_directories(momentum_art PUBLIC src/assets_proc)
     target_link_libraries(momentum_art PUBLIC momentum_core Qt6::Gui)
@@ -120,7 +121,10 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         configure_file(${qrc}.in ${qrc} COPYONLY)     # only touches the .qrc when the list changed
     endfunction()
     set(MOMENTUM_BIG_QRC "")
-    if(MOMENTUM_RIG_ASSETS)
+    # The exercise previews are now the live-drawn 2D coach (src/assets_proc/coach2d.cpp). The old
+    # Blender clips (assets/rigs, ~55 MB) are no longer packaged unless explicitly asked for.
+    option(MOMENTUM_BUNDLE_3D_CLIPS "Package the legacy pre-rendered 3D exercise clips" OFF)
+    if(MOMENTUM_RIG_ASSETS AND MOMENTUM_BUNDLE_3D_CLIPS)
         momentum_write_qrc(${CMAKE_CURRENT_BINARY_DIR}/rigclips.qrc "/rigs" assets/rigs ${MOMENTUM_RIG_ASSETS})
         list(APPEND MOMENTUM_BIG_QRC ${CMAKE_CURRENT_BINARY_DIR}/rigclips.qrc)
         target_compile_definitions(momentum_art PRIVATE MOMENTUM_HAS_RIGCLIPS)
@@ -233,6 +237,9 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
         # Exports solved exercise rigs as JSON for the Blender render pipeline (tools/render).
         add_executable(momentum_rigexport tools/rigexport.cpp)
         target_link_libraries(momentum_rigexport PRIVATE momentum_core)
+        # Contact sheet of the 2D coach across every exercise (review tool).
+        add_executable(momentum_coachsheet tools/coachsheet.cpp)
+        target_link_libraries(momentum_coachsheet PRIVATE momentum_art)
     endif()
 
     # ---------------------------------------------------------------- tests
